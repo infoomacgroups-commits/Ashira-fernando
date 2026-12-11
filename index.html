@@ -10,17 +10,19 @@
   <meta property="og:type" content="website">
   <title>Ashira Fernando — Multidisciplinary Designer</title>
   <link rel="icon" href="assets/ashira-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400&family=Manrope:wght@400;500&display=swap">
-  <link rel="stylesheet" href="styles.css?v=fraga-portrait-sync-r1">
-  <script src="hero-motion.js?v=letter-reveal-r2" defer></script>
-  <script src="work-media.js?v=textile-aspect-r1" defer></script>
-  <script src="catalog.js?v=work-index-r1" defer></script>
+  <link rel="preload" href="assets/fonts/Oswald-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/MyriadPro-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" as="image" href="assets/images/hero/ashira-confident-cutout.png" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/geometry-home-card.jpg">
+  <link rel="preload" as="image" href="assets/images/neuromagination/01-concept-board.jpg">
+  <link rel="stylesheet" href="styles.css?v=portrait-layout-r8">
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="hero-motion.js?v=single-track-hero-r10" defer></script>
+  <script src="work-media.js?v=textile-aspect-r1" defer></script>
+  <script src="catalog.js?v=work-index-r3" defer></script>
   <script src="assets/vendor/framer-motion-dom.js" defer></script>
-  <script src="script.js?v=research-home-lookbook-r3" defer></script>
+  <script src="script.js?v=active-nav-hidden-sections-r1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -42,28 +44,34 @@
 
   <main id="main">
     <div class="page-view home-view" id="view-home" data-page-view="home">
-    <section class="hero" id="top" aria-labelledby="heroTitle">
+    <section class="hero hero-editorial" id="top" aria-labelledby="heroTitle">
+      <h1 class="hero-accessible-title" id="heroTitle">Ashira Fernando</h1>
+      <div class="hero-marquee" aria-hidden="true">
+        <div class="hero-marquee-track"><span>ASHIRA FERNANDO</span><span>ASHIRA FERNANDO</span></div>
+      </div>
       <div class="hero-media" aria-hidden="true">
         <picture class="hero-picture">
-          <source media="(max-width: 768px), (orientation: portrait) and (max-width: 1024px)" srcset="__l5e/assets-v1/071ba914-3db2-41e4-918a-483ad19f8a66/hero-portrait.jpg">
-          <img class="hero-photo" src="__l5e/assets-v1/d66d5deb-981c-46f0-8eaf-566f21886c85/hero-landscape.jpg" alt="" fetchpriority="high">
+          <source media="(min-width: 769px)" srcset="assets/images/hero/ashira-confident-cutout.png">
+          <img class="hero-photo" src="assets/images/hero/ashira-confident-cutout.png" alt="" fetchpriority="high">
         </picture>
-        <div class="hero-photo-shade"></div>
       </div>
       <div class="hero-copy">
-        <p class="hero-specialty">Fashion Designer / Apparel CAD Artist / Graphic &amp; Textile Designer</p>
-        <h1 id="heroTitle" aria-label="Ashira Fernando"><span class="hero-name" aria-hidden="true"><span>A</span><span>S</span><span>H</span><span>I</span><span>R</span><span>A</span></span><span class="hero-surname" aria-hidden="true"><span>F</span><span>E</span><span>R</span><span>N</span><span>A</span><span>N</span><span>D</span><span>O</span></span></h1>
         <div class="hero-intro">
-          <p class="hero-tagline">Designing Dreams,<br>Stitching Stories.</p>
+          <p class="hero-kicker">Fashion Designer</p>
+          <p class="hero-tagline"><span class="hero-tagline-line">Designing Dreams,</span><span class="hero-tagline-line">Stitching Stories.</span></p>
+          <p class="hero-summary">Creating contemporary fashion through design, detail and visual storytelling.</p>
         </div>
-        <a class="hero-availability" href="#contact" data-view-target="contact"><span class="availability-dot" aria-hidden="true"></span><span class="availability-copy"><strong>Open to opportunities</strong><small>Remote · International · Relocation</small></span><span aria-hidden="true">↗</span></a>
+        <div class="hero-specialty" aria-label="Professional roles">
+          <span>Fashion Designer</span><span>Apparel CAD Artist</span><span>Graphic &amp; Textile Designer</span>
+        </div>
+        <a class="hero-cta" href="#practice" data-view-target="professional">Explore My Work <span aria-hidden="true">↗</span></a>
+        <a class="hero-scroll" href="#work" data-view-target="academic"><span>Scroll to explore</span><span class="hero-scroll-arrow" aria-hidden="true">↓</span></a>
       </div>
-      <a class="hero-scroll" href="#work" data-view-target="academic"><span class="hero-scroll-mouse" aria-hidden="true"><span></span></span><span>Explore my work</span></a>
     </section>
 
     <section class="quick-read" aria-label="Professional overview">
-      <div class="quick-fact"><span>NOW</span><strong>Apparel CAD Artist</strong><small>Private Icon Inc. · Remote</small></div>
-      <div class="quick-fact"><span>STUDY</span><strong>BA (Hons) Fashion Design</strong><small>Falmouth University via AMDT</small></div>
+      <div class="quick-fact"><span>NOW</span><strong>Apparel CAD Artist</strong><small>Private Icon Inc. · Remote, California, United States</small></div>
+      <div class="quick-fact"><span>STUDY</span><strong>BA (Hons) Fashion Design</strong><small>Falmouth University, United Kingdom</small></div>
       <div class="quick-fact"><span>BASED</span><strong>Sri Lanka</strong><small>Available internationally</small></div>
     </section>
 
@@ -159,7 +167,7 @@
       <section class="cv-section" aria-labelledby="educationTitle">
         <h3 id="educationTitle" data-reveal>Education &amp; qualifications</h3>
         <div class="cv-entries">
-          <article data-reveal><p class="cv-date">January 2023 – September 2025</p><h4>BA (Hons) Fashion Design</h4><p>Falmouth University via AMDT School of Creativity</p></article>
+          <article data-reveal><p class="cv-date">January 2023 – September 2025</p><h4>BA (Hons) Fashion Design</h4><p>Falmouth University, United Kingdom</p></article>
           <article data-reveal><p class="cv-date">January 2021 – December 2023</p><h4>Advanced Diploma in Fashion Design (BTEC HND)</h4><p>AMDT School of Creativity · Pearson UK</p></article>
           <article data-reveal><p class="cv-date">February – July 2025</p><h4>CIM Level 7 Postgraduate Diploma in Professional Marketing</h4><p>Sri Lanka Institute of Marketing</p></article>
         </div>
@@ -274,3 +282,6 @@
   </dialog>
 </body>
 </html>
+
+
+

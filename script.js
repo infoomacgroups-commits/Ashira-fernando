@@ -24,6 +24,7 @@
   let contactAfterProjectClose = false;
   let fragaStageObserver = null;
   let stopFragaContentSwitch = () => {};
+  let stopFragaSketchMotion = () => {};
   let stopTextileMotion = () => {};
   const textileModelViews = new Set([
     "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
@@ -76,7 +77,7 @@
 
   const groupSlug = (value) => String(value || "work").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-  featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(p.cover)}" alt="${esc(p.alt)}" loading="lazy"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></button>`).join("");
+  featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(p.cover)}" alt="${esc(p.alt)}" loading="lazy"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
 
   const practiceOrder = ["garment-design", "visual-communication", "technical-development", "textile-surface"];
   professional.innerHTML = [...data.professional].sort((a, b) => practiceOrder.indexOf(a.id) - practiceOrder.indexOf(b.id)).map((p, index) => {
@@ -91,7 +92,7 @@
     const selectedCover = practiceCovers[p.id];
     const cover = selectedCover?.src || p.cover || first?.src || "assets/ashira-mark.svg";
     const coverAlt = selectedCover?.alt || p.coverAlt;
-    const visual = `<span class="practice-visual"><img src="${esc(cover)}" alt="${esc(coverAlt)}" loading="lazy"><span class="card-open" aria-hidden="true">↗</span></span>`;
+    const visual = `<span class="practice-visual"><img src="${esc(cover)}" alt="${esc(coverAlt)}" loading="${index < 2 ? "eager" : "lazy"}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ""}><span class="card-open" aria-hidden="true">↗</span></span>`;
     return `<button class="practice-card ${p.id === "visual-communication" ? "practice-card--visual-communication" : ""} ${p.id === "technical-development" ? "practice-card--technical-development" : ""}" type="button" data-professional="${esc(p.id)}" data-reveal style="--reveal-index:${index}">${visual}<h3>${esc(p.title)}</h3><p>${esc(p.cardDescription || p.description)}</p></button>`;
   }).join("");
 
@@ -165,27 +166,29 @@
     gallery.forEach((image, index) => { image.index = index; });
     const linkHtml = (item.links || []).map((link) => `<a class="text-action" href="${esc(link.href)}" ${link.external ? 'target="_blank" rel="noopener"' : ""} ${link.download ? "download" : ""}>${esc(link.label)} <span aria-hidden="true">${link.download ? "↓" : "↗"}</span></a>`).join("");
     const projectInfo = project === "fragaligence" ? `<section class="project-info-card project-info-card--fraga" aria-label="Project information"><h3>Project information</h3><dl><div><dt>Discipline</dt><dd>Fashion Design</dd></div><div><dt>Designer</dt><dd>Ashira Fernando</dd></div><div><dt>Tools</dt><dd>Adobe Illustrator / Photoshop / InDesign</dd></div><div class="project-info-skills"><dt>Skills</dt><dd><ul><li>Commercial Awareness and Working with Industry</li><li>Communication</li><li>Creative Problem Solving and Agility</li><li>Curiosity and Risk Taking</li><li>Drive and Motivation</li><li>Emotional Intelligence</li></ul></dd></div></dl></section>` : "";
-    const researchNote = project === "fragaligence" ? `<aside class="project-research-note project-research-note--compact"><div><span class="section-kicker">FRAGALIGENCE / THE RESEARCH</span><h3>The science behind my designs</h3></div><p class="project-research-summary">A collection shaped by Kintsugi and fashion psychology, exploring how emotional imperfection can become expressive design.</p><details class="project-research-details"><summary>Read the full research</summary><p>Fragaligence explores the beauty found within emotional imperfection, drawing from the philosophy of Kintsugi, where brokenness is not concealed, but transformed into something meaningful. This concept is supported by my dissertation, <em>The Nodes of Emotion and Fashion: Psychological Influences of Clothing Choices</em>, which investigates the psychological relationship between what we wear and how we feel. Through research into enclothed cognition, colour, fit, style, self-perception and emotional states, the study examines clothing as both an expression of the self and an influence on our psychological experience. Together, the research and collection investigate a central idea: clothing is not simply worn on the body, it becomes part of how we experience, communicate and perceive ourselves.</p></details><div class="science-actions"><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" download>Download PDF <span aria-hidden="true">↓</span></a></div></aside>` : "";
+    const researchNote = project === "fragaligence" ? `<aside class="project-research-note project-research-note--compact"><div><span class="section-kicker">FRAGALIGENCE / THE RESEARCH</span><h3 data-no-letter-motion><span>The science behind</span><span>my designs</span></h3></div><p class="project-research-summary">A collection shaped by Kintsugi and fashion psychology, exploring how emotional imperfection can become expressive design.</p><details class="project-research-details"><summary>Read the full research</summary><p>Fragaligence explores the beauty found within emotional imperfection, drawing from the philosophy of Kintsugi, where brokenness is not concealed, but transformed into something meaningful. This concept is supported by my dissertation, <em>The Nodes of Emotion and Fashion: Psychological Influences of Clothing Choices</em>, which investigates the psychological relationship between what we wear and how we feel. Through research into enclothed cognition, colour, fit, style, self-perception and emotional states, the study examines clothing as both an expression of the self and an influence on our psychological experience. Together, the research and collection investigate a central idea: clothing is not simply worn on the body, it becomes part of how we experience, communicate and perceive ourselves.</p></details><div class="science-actions"><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" download>Download PDF <span aria-hidden="true">↓</span></a></div></aside>` : "";
     const projectFooter = `<footer class="project-footer"><a href="#contact" data-close-project-contact>Contact Ashira <span aria-hidden="true">↗</span></a><nav class="footer-social" aria-label="Social profiles"><a href="https://www.linkedin.com/in/ashirafernando/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><span class="social-monogram" aria-hidden="true">in</span></a><span class="social-profile" aria-label="Behance profile to be linked"><span class="social-monogram social-behance" aria-hidden="true">Bē</span></span><span class="social-profile" aria-label="Instagram profile to be linked"><span class="social-monogram social-instagram" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.8" r=".8"/></svg></span></span></nav></footer>`;
         projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle">${esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${researchNote}</header>${linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : ""}${projectInfo}${project === "technical-development" ? "" : `<div class="gallery-tools"><span>${gallery.length} images / select a frame to view</span></div>`}<div class="project-gallery project-gallery--${esc(project)}"></div>${projectFooter}`;
     const grid = $(".project-gallery", projectContent);
     const storyStages = [
       ["Inspiration", "Kintsugi, imperfect emotions and the starting point of the collection."],
       ["Concept", "Emotional research translated into an expressive visual direction."],
-      ["Emotion studies", "Vulnerability, anxiety, insecurity, resilience, healing and acceptance."],
+      ["Study on emotions", "Vulnerability, anxiety, insecurity, resilience, healing and acceptance."],
       ["Design development", "Research, material experiments and ideas brought into form."],
       ["Silhouettes", "Six looks developed from the emotional themes of Fragaligence."],
       ["Process & making", "Toiles, textiles, garment details and the finished collection."]
     ];
     function renderGallery() {
       if (project === "fragaligence") {
-        const tile = (image, className = "") => {
+        const tile = (image, className = "", loading = "lazy") => {
           const label = image.label || "Fragaligence artwork";
           const caption = className.includes("fraga-shoot-tile") || className.includes("fraga-board-tile") ? "" : `<span class="gallery-caption">${esc(label)}</span>`;
-          return `<button type="button" class="gallery-tile fraga-image-tile ${className}" ${className === "fraga-board-tile" ? "" : "data-reveal"} style="--reveal-index:${image.index % 10}" data-image-index="${image.index}" aria-label="Open ${esc(label)} in image viewer"><span class="gallery-image"><img src="${className === "fraga-board-tile" ? "assets/images/fragaligence/development-board-preview.webp" : esc(image.src)}" alt="${esc(label)}" loading="${className === "fraga-board-tile" ? "eager" : "lazy"}" decoding="async"></span>${caption}</button>`;
+          return `<button type="button" class="gallery-tile fraga-image-tile ${className}" ${className === "fraga-board-tile" ? "" : "data-reveal"} style="--reveal-index:${image.index % 10}" data-image-index="${image.index}" aria-label="Open ${esc(label)} in image viewer"><span class="gallery-image"><img src="${className === "fraga-board-tile" ? "assets/images/fragaligence/development-board-preview.webp" : esc(image.src)}" alt="${esc(label)}" loading="${className === "fraga-board-tile" ? "eager" : loading}" decoding="async"></span>${caption}</button>`;
         };
         const board = gallery.find((image) => image.group === "Complete layout");
         const portfolioPages = gallery.filter((image) => image.group === "Portfolio pages");
+        const sketchPages = gallery.filter((image) => image.group === "Sketchbook");
+        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / SKETCHBOOK</span><h3 id="fragaSketchTitle" data-no-letter-motion>Fragaligence sketchbook</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Fragaligence</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous sketch page" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Fragaligence sketchbook pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile", "eager")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next sketch page" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Sketchbook gallery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
         const stageNav = storyStages.map(([title], index) => `<button type="button" data-fraga-stage-index="${index}" aria-pressed="${index === 0}"><span>${String(index + 1).padStart(2, "0")}</span>${esc(title)}</button>`).join("");
         const stageMarkers = storyStages.map((_, index) => `<span class="fraga-scroll-marker" data-fraga-marker="${index}" style="--marker-position:${[2, 21, 44, 68, 87, 97][index]}%" aria-hidden="true"></span>`).join("");
         const shootGroups = [...new Set(gallery.filter((image) => image.group?.startsWith("Lookbook / ")).map((image) => image.group))];
@@ -208,8 +211,8 @@
                 <nav class="fraga-switch-nav" aria-label="Fragaligence chapters">${stageNav}</nav>
               </aside>
             </div>
-            <p class="fraga-board-note">Scroll through the reference to follow the collection journey. Select a chapter to move directly to it.</p>
           </section>
+          ${sketchPanel}
           <details class="fraga-pages-archive">
             <summary><span><small>COLLECTION DEVELOPMENT</small><strong>Open the individual portfolio boards</strong></span><span class="fraga-archive-count">${portfolioPages.length} boards&nbsp; +</span></summary>
             <div class="fraga-page-grid">${portfolioPages.map((image) => tile(image, "fraga-page-tile")).join("")}</div>
@@ -265,12 +268,12 @@
             neutralBackdrop ? "neutral-backdrop-candidate" : ""
           ].filter(Boolean).join(" ");
           const imageClass = imageClasses ? ` class="${imageClasses}"` : "";
-          const loading = image.index === 0 ? "eager" : "lazy";
+          const loading = image.index < (project === "geometry" || project === "neuromagination" ? 3 : 2) ? "eager" : "lazy";
           const inlineStyle = project === "technical-development"
             ? `--reveal-index:${localIndex % 18};--masonry-rotate:${masonryRotations[localIndex % masonryRotations.length]}deg`
             : `--reveal-index:${image.index % 12}`;
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
-          const photo = `<img${imageClass} src="${esc(tileSrc)}" alt="${esc(label)}"${aspectAttribute} loading="${loading}" decoding="async">`;
+          const photo = `<img${imageClass} src="${esc(tileSrc)}" alt="${esc(label)}"${aspectAttribute} loading="${loading}" decoding="async"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = group === "Pure Xpressions campaign"
             ? `<picture><source media="${campaignMedia}" srcset="${campaignLandscape}">${photo}</picture>`
             : photo;
@@ -364,6 +367,153 @@
         window.removeEventListener("resize", onLayoutChange);
       };
     }
+    function initFragaSketchMotion() {
+      stopFragaSketchMotion();
+      stopFragaSketchMotion = () => {};
+      if (project !== "fragaligence") return;
+      const panel = grid.querySelector(".fraga-sketch-panel");
+      const rail = panel?.querySelector(".fraga-sketch-grid");
+      const carousel = panel?.querySelector(".fraga-sketch-carousel");
+      const windowBox = panel?.querySelector(".fraga-sketch-window");
+      const cards = rail ? [...rail.querySelectorAll(".fraga-sketch-tile")] : [];
+      const previous = panel?.querySelector(".fraga-sketch-arrow--previous");
+      const next = panel?.querySelector(".fraga-sketch-arrow--next");
+      const counter = panel?.querySelector("[data-fraga-sketch-count]");
+      const progress = panel?.querySelector(".fraga-sketch-progress");
+      const progressFill = panel?.querySelector("[data-fraga-sketch-progress]");
+      if (!panel || !rail || !carousel || !windowBox || !cards.length) return;
+
+      const mobile = matchMedia("(max-width: 768px)");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const gsap = window.gsap;
+      const ScrollTrigger = window.ScrollTrigger;
+      let context = null;
+      let trigger = null;
+      let refreshFrame = 0;
+      let currentX = 0;
+      const onDialogLayoutReady = (event) => {
+        if (event.target !== projectDialog.querySelector(".dialog-frame") || event.animationName !== "dialog-rise") return;
+        if (!isNative && ScrollTrigger) ScrollTrigger.refresh();
+      };
+      let isNative = mobile.matches || !gsap || !ScrollTrigger;
+      let resizeObserver = null;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const paddingX = () => {
+        const style = getComputedStyle(carousel);
+        return parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      };
+      const maxX = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const cardStep = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : cards[0].offsetWidth;
+      const cardX = (index) => Math.min(maxX(), Math.max(0, cards[index].offsetLeft - cards[0].offsetLeft));
+      let activeIndex = 0;
+      const updateControls = (value = currentX) => {
+        currentX = clamp(value, 0, maxX());
+        const lastCard = currentX >= maxX() - 1;
+        activeIndex = lastCard ? cards.length - 1 : clamp(Math.round(currentX / Math.max(1, cardStep())), 0, cards.length - 1);
+        if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")} — Fragaligence`;
+        if (progressFill) progressFill.style.transform = `scaleX(${maxX() ? currentX / maxX() : 0})`;
+        if (progress) progress.setAttribute("aria-valuenow", String(Math.round(maxX() ? currentX / maxX() * 100 : 0)));
+        if (previous) previous.disabled = currentX <= 1;
+        if (next) next.disabled = currentX >= maxX() - 1;
+      };
+      const goTo = (index) => {
+        const destination = cardX(clamp(index, 0, cards.length - 1));
+        if (isNative || !trigger) {
+          rail.scrollTo({ left: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
+          return;
+        }
+        const range = trigger.end - trigger.start;
+        projectDialog.scrollTo({
+          top: trigger.start + (maxX() ? destination / maxX() : 0) * range,
+          behavior: reducedMotion.matches ? "auto" : "smooth"
+        });
+      };
+      const onPrevious = () => goTo(activeIndex - 1);
+      const onNext = () => goTo(activeIndex + 1);
+      const onNativeScroll = () => updateControls(rail.scrollLeft);
+      const onWheel = (event) => {
+        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        if (!delta) return;
+        const destination = clamp(rail.scrollLeft + delta, 0, maxX());
+        if (destination !== rail.scrollLeft) {
+          event.preventDefault();
+          rail.scrollLeft = destination;
+        }
+      };
+      const cleanScrollTrigger = () => {
+        context?.revert();
+        context = null;
+        trigger = null;
+      };
+      const setupMotion = () => {
+        cleanScrollTrigger();
+        // Native horizontal scrolling avoids pin jitter inside the modal's
+        // independent scroll container and works consistently on every device.
+        isNative = true;
+        panel.classList.toggle("is-native-gallery", isNative);
+        rail.scrollLeft = 0;
+        if (gsap) gsap.set(rail, { clearProps: "transform" });
+        if (!isNative && maxX() > 0) {
+          gsap.registerPlugin(ScrollTrigger);
+          context = gsap.context(() => {
+            const tween = gsap.to(rail, {
+              x: () => -maxX(),
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                scroller: projectDialog,
+                start: "top top+=64",
+                end: () => `+=${maxX()}`,
+                pin: windowBox,
+                pinSpacing: true,
+                scrub: true,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => updateControls(self.progress * maxX()),
+                onRefresh: (self) => updateControls(self.progress * maxX())
+              }
+            });
+            trigger = tween.scrollTrigger;
+          }, panel);
+          if (refreshFrame) cancelAnimationFrame(refreshFrame);
+          refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+        }
+        updateControls(rail.scrollLeft);
+      };
+      const onResize = () => {
+        if (refreshFrame) cancelAnimationFrame(refreshFrame);
+        refreshFrame = requestAnimationFrame(() => {
+          if (!isNative) setupMotion();
+          else updateControls(rail.scrollLeft);
+        });
+      };
+
+      previous?.addEventListener("click", onPrevious);
+      next?.addEventListener("click", onNext);
+      rail.addEventListener("scroll", onNativeScroll, { passive: true });
+      carousel.addEventListener("wheel", onWheel, { passive: false });
+      projectDialog.addEventListener("animationend", onDialogLayoutReady);
+      mobile.addEventListener?.("change", onResize);
+      reducedMotion.addEventListener?.("change", onResize);
+      window.addEventListener("resize", onResize, { passive: true });
+      resizeObserver = new ResizeObserver(onResize);
+      resizeObserver.observe(carousel);
+      setupMotion();
+      stopFragaSketchMotion = () => {
+        if (refreshFrame) cancelAnimationFrame(refreshFrame);
+        cleanScrollTrigger();
+        resizeObserver?.disconnect();
+        previous?.removeEventListener("click", onPrevious);
+        next?.removeEventListener("click", onNext);
+        rail.removeEventListener("scroll", onNativeScroll);
+        carousel.removeEventListener("wheel", onWheel);
+        projectDialog.removeEventListener("animationend", onDialogLayoutReady);
+        mobile.removeEventListener?.("change", onResize);
+        reducedMotion.removeEventListener?.("change", onResize);
+        window.removeEventListener("resize", onResize);
+        panel.classList.remove("is-native-gallery");
+      };
+    }
     renderGallery();
     if (project === "visual-communication") {
       const stack = document.createElement("div");
@@ -385,6 +535,7 @@
     document.body.classList.add("dialog-open");
     window.initPortfolioReveals?.();
     initFragaContentSwitch();
+    if (project === "fragaligence") initFragaSketchMotion();
     if (project === "textile-surface") stopTextileMotion = initTextileMotion();
     projectHistoryEntry = true;
     if (!fromHistory) history.pushState({ ...history.state, portfolioOverlay: "project", project }, "", location.href);
@@ -434,14 +585,20 @@
     const layout = () => {
       stickyOffset = Number.parseFloat(getComputedStyle(stage).top) || 64;
       const viewportWidth = Math.max(1, windowEl.clientWidth);
-      const imageHeight = Math.max(120, windowEl.clientHeight - 36);
+      // Keep a modest image height on short screens so the artwork never gets
+      // squeezed out by the title and controls.
+      const imageHeight = Math.max(160, windowEl.clientHeight - 20);
       const gap = Math.max(12, Math.min(20, viewportWidth * .02));
       let cursor = 0;
       slideOffsets = [];
       const slideWidths = [];
       track.style.gap = gap + "px";
       slides.forEach(({tile, ratio}) => {
-        const slideWidth = Math.max(Math.min(140, viewportWidth), Math.min(ratio * imageHeight, viewportWidth, 940));
+        // Portrait artwork is allowed to keep its natural 9:16 width on phones;
+        // the stage centers each slide and contain-fits the complete image.
+        const minWidth = Math.min(viewportWidth * .62, viewportWidth);
+        const maxWidth = Math.min(viewportWidth * .9, 940);
+        const slideWidth = Math.max(minWidth, Math.min(ratio * imageHeight, maxWidth));
         tile.style.flex = "0 0 " + slideWidth + "px";
         tile.style.width = slideWidth + "px";
         slideOffsets.push(cursor);
@@ -465,7 +622,8 @@
       frame = 0;
       const start = storyStart - stickyOffset;
       const distance = Math.max(0, Math.min(travel, projectDialog.scrollTop - start));
-      track.style.transform = "translate3d(" + (-distance) + "px,0,0)";
+      // Integral pixel positions avoid sub-pixel shimmer while the page scrolls.
+      track.style.transform = "translate3d(" + (-Math.round(distance)) + "px,0,0)";
       let index = 0;
       for (let i = 1; i < slideOffsets.length; i++) {
         if (distance < (slideOffsets[i - 1] + slideOffsets[i]) / 2) break;
@@ -476,7 +634,7 @@
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
     const resize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => { layout(); schedule(); }, 120);
+      resizeTimer = window.setTimeout(() => { layout(); schedule(); }, 180);
     };
     const go = (index) => {
       const target = Math.max(0, Math.min(slides.length - 1, index));
@@ -665,6 +823,8 @@
   projectDialog.addEventListener("close", () => {
     stopFragaContentSwitch();
     stopFragaContentSwitch = () => {};
+    stopFragaSketchMotion();
+    stopFragaSketchMotion = () => {};
     stopTextileMotion();
     stopTextileMotion = () => {};
     projectHistoryEntry = false;
@@ -743,9 +903,9 @@
     ["work", "All"], ["work-creative", "Creative and Design Projects"], ["work-studies", "Research and Academic Studies"]
   ];
   const researchCategories = [
-    { hash: "research-art", label: "Art and Visual Culture Research", category: "Art & visual culture" },
-    { hash: "research-branding", label: "Branding and Marketing Research", category: "Branding & marketing research" },
-    { hash: "research-fashion", label: "Fashion and Design Research", category: "Fashion & design research" }
+    { hash: "research-art", label: "Art and Visual Culture Research", category: "Art & visual culture", cover: "assets/images/research-categories/art-and-visual-culture-research.jpeg" },
+    { hash: "research-branding", label: "Branding and Marketing Research", category: "Branding & marketing research", cover: "assets/images/research-categories/branding-and-marketing-research.jpeg" },
+    { hash: "research-fashion", label: "Fashion and Design Research", category: "Fashion & design research", cover: "assets/images/research-categories/fashion-and-design-research.jpeg" }
   ];
   const professionalFilters = [
     ["practice", "All"],
@@ -767,10 +927,10 @@
       return `<a href="#${hash}" data-view-target="${view}">${esc(label)}</a>`;
     }).join("");
   });
-  $("#researchCategoryCards").innerHTML = researchCategories.map(({ hash, label, category }) => {
+  $("#researchCategoryCards").innerHTML = researchCategories.map(({ hash, label, category, cover }) => {
     const reports = archiveReports.filter((report) => report.category === category);
     return `<a class="work-card work-card--reference-cover" href="#${hash}" data-view-target="research" data-reveal>
-      <span class="work-card-visual"><img src="${esc(reports[0].cover)}" alt="" loading="lazy"></span>
+      <span class="work-card-visual"><img src="${esc(cover)}" alt="" loading="lazy"></span>
       <h4>${esc(label)}</h4><p>${reports.length} ${reports.length === 1 ? "report" : "reports"}</p>
     </a>`;
   }).join("");
@@ -818,7 +978,12 @@
   const viewFromHash = () => filterRoutes.get(location.hash.slice(1)) || hashViews[location.hash.slice(1)] || "home";
   const updateActiveNav = () => {
     const activeHref = activePageView === "home" ? null : activePageView === "academic" || activePageView === "research" ? "#work" : activePageView === "professional" ? "#practice" : activePageView === "about" ? "#about" : "#contact";
-    const scrolled = activePageView === "home" ? homeNavSections.filter(({ section }) => section.getBoundingClientRect().top <= window.innerHeight * 0.4).at(-1)?.link : null;
+    const scrolled = activePageView === "home"
+      ? homeNavSections
+        .filter(({ section }) => !section.closest("[hidden]") && section.getClientRects().length > 0)
+        .filter(({ section }) => section.getBoundingClientRect().top <= window.innerHeight * 0.4)
+        .at(-1)?.link
+      : null;
     const active = scrolled || navLinks.find((link) => link.getAttribute("href") === (activeHref || "#top"));
     navLinks.forEach((link) => {
       if (link === active) link.setAttribute("aria-current", "location");
@@ -991,4 +1156,7 @@
     window.location.href = `mailto:omashee68@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 })();
+
+
+
 

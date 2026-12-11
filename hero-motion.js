@@ -8,62 +8,128 @@
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   if (hero && media) {
-    hero.classList.add("is-motion-ready");
+    const gsap = window.gsap;
+    const roles = hero.querySelectorAll(".hero-specialty span");
+    const tagline = hero.querySelector(".hero-tagline");
+    const taglineLines = hero.querySelectorAll(".hero-tagline-line");
+    const cta = hero.querySelector(".hero-cta");
+    const scrollCue = hero.querySelector(".hero-scroll");
+    const tracks = [...hero.querySelectorAll(".hero-marquee-track")];
+    const marquee = hero.querySelector(".hero-marquee");
+    const motionOK = gsap && !reduceMotion.matches;
 
-    hero.querySelectorAll(".hero-name > span, .hero-surname > span").forEach((letter, index) => {
-      letter.style.setProperty("--letter-index", index);
-    });
+    const headerObserver = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
+      if (entry) siteHeader?.classList.toggle("is-over-hero", entry.isIntersecting);
+    }, { threshold: 0.08 });
+    headerObserver?.observe(hero);
+    siteHeader?.classList.toggle("is-over-hero", hero.getBoundingClientRect().bottom > 100);
 
-    let visible = true;
-    const observer = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      visible = entry.isIntersecting;
-      syncMotion();
-      hero.classList.toggle("is-motion-ready", entry.isIntersecting);
-      siteHeader?.classList.toggle("is-over-hero", entry.isIntersecting);
-    }, { threshold: 0.15 });
-    observer?.observe(hero);
+    if (motionOK) {
+      const animationContext = gsap.context(() => {
+      gsap.set([siteHeader, media, tagline, roles, scrollCue], { autoAlpha: 0 });
+      gsap.set(siteHeader, { y: -14 });
+      gsap.set(media, { y: 18, scale: 0.95, clipPath: "inset(0 0 100% 0)" });
+      gsap.set(taglineLines, { y: 22, autoAlpha: 0, clipPath: "inset(0 0 100% 0)" });
+      gsap.set(roles, { y: 12 });
+      gsap.set(scrollCue, { y: 14 });
 
-    let pointerOwned = false;
-    let frame = 0;
-    const startedAt = performance.now();
-    const setField = (x, y) => {
-      hero.style.setProperty("--parallax-x", `${x * -14}px`);
-      hero.style.setProperty("--parallax-y", `${y * -10}px`);
-    };
-    const onPointerMove = (event) => {
-      if (reduceMotion.matches || event.pointerType === "touch") return;
-      const rect = hero.getBoundingClientRect();
-      setField(
-        (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5,
-        (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5,
-      );
-      pointerOwned = true;
-    };
-    const onPointerLeave = () => {
-      pointerOwned = false;
-      setField(0, 0);
-    };
-    if (finePointer.matches) {
-      hero.addEventListener("pointermove", onPointerMove, { passive: true });
-      hero.addEventListener("pointerleave", onPointerLeave, { passive: true });
-    }
-
-    const drift = (now) => {
-      if (!pointerOwned) {
-        const t = (now - startedAt) / 1000;
-        setField(Math.sin(t * 0.32) * 0.45, Math.cos(t * 0.24) * 0.4);
+      const marqueeDuration = window.innerWidth <= 767 ? 26 : window.innerWidth <= 1023 ? 29 : 32;
+      tracks.forEach((track) => {
+        gsap.to(track, { xPercent: -50, duration: marqueeDuration, ease: "none", repeat: -1 });
+      });
+      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+      intro.to(hero, { backgroundColor: "#f5f3ef", duration: 0.55 }, 0)
+        .to(siteHeader, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.3)
+        .fromTo(siteHeader?.querySelectorAll(".brand-name, .site-nav a") || [], { autoAlpha: 0, y: -5 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.055, ease: "power2.out" }, 0.42)
+        .to(media, { autoAlpha: 1, y: 0, scale: 1, clipPath: "inset(0 0 0% 0)", duration: 1, ease: "expo.out" }, 0.6)
+        .to(tagline, { autoAlpha: 1, duration: 0.01 }, 1.2)
+        .to(taglineLines, { autoAlpha: 1, y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.7, stagger: 0.12 }, 1.2)
+        .to(roles, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.14 }, 1.5)
+        .to(scrollCue, { autoAlpha: 1, y: 0, duration: 0.55 }, 1.9)
+        .to(media, { yPercent: -0.35, duration: 4.8, repeat: -1, yoyo: true, ease: "sine.inOut" }, 2.4);
+      if (window.ScrollTrigger && marquee) {
+        gsap.registerPlugin(window.ScrollTrigger);
+        gsap.to(marquee, { y: -26, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
       }
-      frame = requestAnimationFrame(drift);
-    };
-    function syncMotion() {
-      cancelAnimationFrame(frame);
-      if (reduceMotion.matches) setField(0, 0);
-      else if (visible && !document.hidden) frame = requestAnimationFrame(drift);
+      }, hero);
+
+      if (finePointer.matches) {
+        const parallaxX = gsap.quickTo(media, "x", { duration: 0.7, ease: "power2.out" });
+        const parallaxY = gsap.quickTo(media, "y", { duration: 0.7, ease: "power2.out" });
+        hero.addEventListener("pointermove", (event) => {
+          if (event.pointerType === "touch") return;
+          const rect = hero.getBoundingClientRect();
+          parallaxX(((event.clientX - rect.left) / rect.width - 0.5) * 16);
+          parallaxY(((event.clientY - rect.top) / rect.height - 0.5) * 12);
+        }, { passive: true });
+        hero.addEventListener("pointerleave", () => { parallaxX(0); parallaxY(0); }, { passive: true });
+      }
+      window.addEventListener("pagehide", () => {
+        animationContext.revert();
+        headerObserver?.disconnect();
+      }, { once: true });
+    } else {
+      siteHeader && (siteHeader.style.visibility = "visible");
+      [media, tagline, ...taglineLines, ...roles, cta, scrollCue].forEach((node) => { if (node) node.style.visibility = "visible"; });
+      tracks.forEach((track) => {
+        if (reduceMotion.matches) track.style.transform = "none";
+        else track.classList.add("hero-marquee-track--css-motion");
+      });
     }
-    reduceMotion.addEventListener("change", syncMotion);
-    document.addEventListener("visibilitychange", syncMotion);
-    syncMotion();
+
+    if (motionOK && finePointer.matches) initHeroCursor(gsap);
+  }
+
+  function initHeroCursor(gsap) {
+    const cursor = document.createElement("div");
+    cursor.className = "hero-cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    cursor.innerHTML = '<span class="hero-cursor__ring"></span><span class="hero-cursor__dot"></span>';
+    document.body.append(cursor);
+    const ring = cursor.querySelector(".hero-cursor__ring");
+    let customCursorActive = false;
+    const onMove = (event) => {
+      if (event.pointerType === "touch") return;
+      cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
+      if (!customCursorActive) {
+        cursor.style.opacity = "1";
+        customCursorActive = true;
+        return;
+      }
+    };
+    const onOver = (event) => {
+      const target = event.target.closest(".site-nav a, .hero-availability, .work-card, .practice-card, .gallery-tile, [data-cursor-label]");
+      if (!target) return;
+      const label = target.dataset.cursorLabel || (target.matches(".nav-contact") ? "OPEN" : target.matches(".site-nav a") || target.matches(".hero-availability") ? "" : "VIEW");
+      ring.textContent = label;
+      gsap.to(ring, { width: label ? 54 : 44, height: label ? 54 : 44, x: label ? -10 : -5, y: label ? -10 : -5, duration: 0.24, ease: "power2.out" });
+    };
+    const onOut = (event) => {
+      if (event.target.closest(".site-nav a, .hero-availability, .work-card, .practice-card, .gallery-tile, [data-cursor-label]")) {
+        ring.textContent = "";
+        gsap.to(ring, { width: 34, height: 34, x: 0, y: 0, duration: 0.2, ease: "power2.out" });
+      }
+    };
+    const onDown = () => gsap.to(ring, { scale: 0.78, duration: 0.1, yoyo: true, repeat: 1, ease: "power1.out" });
+    const onViewportLeave = (event) => {
+      if (event.relatedTarget !== null) return;
+      customCursorActive = false;
+      cursor.style.opacity = "0";
+    };
+    const onPageHide = () => {
+      cursor.remove();
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("pointerout", onOut);
+      document.removeEventListener("pointerout", onViewportLeave);
+      document.removeEventListener("pointerdown", onDown);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerover", onOver, { passive: true });
+    document.addEventListener("pointerout", onOut, { passive: true });
+    document.addEventListener("pointerout", onViewportLeave, { passive: true });
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pagehide", onPageHide, { once: true });
   }
 
   const revealObservers = new Map();

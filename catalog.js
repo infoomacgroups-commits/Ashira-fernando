@@ -49,6 +49,7 @@
         cover: "assets/images/fragaligence-home-card.jpg",
         alt: "Fragaligence concept artwork pairing a blurred fashion figure with circular silhouette studies",
         summary: "A conceptual womenswear collection exploring emotional imperfection through Kintsugi. Vulnerability, anxiety, insecurity, resilience, healing and acceptance become experimental silhouettes, distressed surfaces and expressive fabric details.",
+        cardSummary: "A Kintsugi-inspired collection about emotional healing.",
         images: [...fragaPages, ...fragaShoot, ...fragaSketches],
         links: [
           { label: "View the interactive lookbook", href: "https://heyzine.com/flip-book/e895ae4bf4.html", external: true },
@@ -60,6 +61,7 @@
         cover: "assets/images/geometry-home-card.jpg",
         alt: "Geometry concept collage with sculptural form studies, contrasting colour rings and portrait details",
         summary: "This project explores the relationship between geometry, exaggerated silhouettes, sculptural volumes and unconventional forms, inspired by Gareth Pugh’s avant-garde design philosophy. Drawing on bold shapes, dramatic proportions and contrasting dark tones, the conceptual collection comes to life through fashion illustration, watercolour, mixed media and experimental drawing techniques.",
+        cardSummary: "A concept collection exploring bold geometry and sculptural silhouettes.",
         images: geometrySequence
       },
       {
@@ -67,6 +69,7 @@
         cover: "assets/images/neuromagination/01-concept-board.jpg",
         alt: "Opening concept board for Neuromagination, exploring the Makara motif and collection direction",
         summary: "A conceptual fashion collection exploring Neuromagination through the reinterpretation of the traditional Sri Lankan Makara motif. It blends cultural heritage, contemporary luxury aesthetics, batik techniques and experimental textile manipulations to create imaginative, sculptural silhouettes for the avant-garde fashion label Eclipse.",
+        cardSummary: "Sri Lankan Makara heritage reimagined through experimental fashion.",
         images: [...neuroSequence, ...neuroPhotos]
       }
     ],
