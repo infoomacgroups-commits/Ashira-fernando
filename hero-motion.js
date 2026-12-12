@@ -2,133 +2,147 @@
   "use strict";
 
   const hero = document.querySelector(".hero");
-  const media = hero?.querySelector(".hero-media");
   const siteHeader = document.querySelector(".site-header");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-  if (hero && media) {
-    const gsap = window.gsap;
-    const roles = hero.querySelectorAll(".hero-specialty span");
-    const tagline = hero.querySelector(".hero-tagline");
-    const taglineLines = hero.querySelectorAll(".hero-tagline-line");
-    const cta = hero.querySelector(".hero-cta");
-    const scrollCue = hero.querySelector(".hero-scroll");
-    const tracks = [...hero.querySelectorAll(".hero-marquee-track")];
-    const marquee = hero.querySelector(".hero-marquee");
-    const motionOK = gsap && !reduceMotion.matches;
+  const motionOK = !reduceMotion.matches;
+
+  if (hero) {
+    const tracks = hero.querySelectorAll(".hero-marquee-track");
+    if (motionOK) {
+      tracks.forEach((track) => track.classList.add("hero-marquee-track--css-motion"));
+      requestAnimationFrame(() => hero.classList.add("is-motion-ready"));
+    }
+
+    const media = hero.querySelector(".hero-media");
+    if (media && window.matchMedia("(min-width: 810px)").matches && finePointer.matches && motionOK) {
+      let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      const tilt = (event) => {
+        if (event.pointerType === "touch") return;
+        const rect = media.getBoundingClientRect();
+        pointerX = (event.clientX - rect.left) / rect.width;
+        pointerY = (event.clientY - rect.top) / rect.height;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          media.style.setProperty("--tilt-x", `${((0.5 - pointerY) * 7).toFixed(2)}deg`);
+          media.style.setProperty("--tilt-y", `${((pointerX - 0.5) * 9).toFixed(2)}deg`);
+        });
+      };
+      const resetTilt = () => {
+        cancelAnimationFrame(frame);
+        media.style.setProperty("--tilt-x", "0deg");
+        media.style.setProperty("--tilt-y", "0deg");
+      };
+      media.addEventListener("pointermove", tilt, { passive: true });
+      media.addEventListener("pointerleave", resetTilt, { passive: true });
+    }
 
     const headerObserver = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
       if (entry) siteHeader?.classList.toggle("is-over-hero", entry.isIntersecting);
     }, { threshold: 0.08 });
     headerObserver?.observe(hero);
     siteHeader?.classList.toggle("is-over-hero", hero.getBoundingClientRect().bottom > 100);
-
-    if (motionOK) {
-      const animationContext = gsap.context(() => {
-      gsap.set([siteHeader, media, tagline, roles, scrollCue], { autoAlpha: 0 });
-      gsap.set(siteHeader, { y: -14 });
-      gsap.set(media, { y: 18, scale: 0.95, clipPath: "inset(0 0 100% 0)" });
-      gsap.set(taglineLines, { y: 22, autoAlpha: 0, clipPath: "inset(0 0 100% 0)" });
-      gsap.set(roles, { y: 12 });
-      gsap.set(scrollCue, { y: 14 });
-
-      const marqueeDuration = window.innerWidth <= 767 ? 26 : window.innerWidth <= 1023 ? 29 : 32;
-      tracks.forEach((track) => {
-        gsap.to(track, { xPercent: -50, duration: marqueeDuration, ease: "none", repeat: -1 });
-      });
-      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-      intro.to(hero, { backgroundColor: "#f5f3ef", duration: 0.55 }, 0)
-        .to(siteHeader, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.3)
-        .fromTo(siteHeader?.querySelectorAll(".brand-name, .site-nav a") || [], { autoAlpha: 0, y: -5 }, { autoAlpha: 1, y: 0, duration: 0.35, stagger: 0.055, ease: "power2.out" }, 0.42)
-        .to(media, { autoAlpha: 1, y: 0, scale: 1, clipPath: "inset(0 0 0% 0)", duration: 1, ease: "expo.out" }, 0.6)
-        .to(tagline, { autoAlpha: 1, duration: 0.01 }, 1.2)
-        .to(taglineLines, { autoAlpha: 1, y: 0, clipPath: "inset(0 0 0% 0)", duration: 0.7, stagger: 0.12 }, 1.2)
-        .to(roles, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.14 }, 1.5)
-        .to(scrollCue, { autoAlpha: 1, y: 0, duration: 0.55 }, 1.9)
-        .to(media, { yPercent: -0.35, duration: 4.8, repeat: -1, yoyo: true, ease: "sine.inOut" }, 2.4);
-      if (window.ScrollTrigger && marquee) {
-        gsap.registerPlugin(window.ScrollTrigger);
-        gsap.to(marquee, { y: -26, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } });
-      }
-      }, hero);
-
-      if (finePointer.matches) {
-        const parallaxX = gsap.quickTo(media, "x", { duration: 0.7, ease: "power2.out" });
-        const parallaxY = gsap.quickTo(media, "y", { duration: 0.7, ease: "power2.out" });
-        hero.addEventListener("pointermove", (event) => {
-          if (event.pointerType === "touch") return;
-          const rect = hero.getBoundingClientRect();
-          parallaxX(((event.clientX - rect.left) / rect.width - 0.5) * 16);
-          parallaxY(((event.clientY - rect.top) / rect.height - 0.5) * 12);
-        }, { passive: true });
-        hero.addEventListener("pointerleave", () => { parallaxX(0); parallaxY(0); }, { passive: true });
-      }
-      window.addEventListener("pagehide", () => {
-        animationContext.revert();
-        headerObserver?.disconnect();
-      }, { once: true });
-    } else {
-      siteHeader && (siteHeader.style.visibility = "visible");
-      [media, tagline, ...taglineLines, ...roles, cta, scrollCue].forEach((node) => { if (node) node.style.visibility = "visible"; });
-      tracks.forEach((track) => {
-        if (reduceMotion.matches) track.style.transform = "none";
-        else track.classList.add("hero-marquee-track--css-motion");
-      });
-    }
-
-    if (motionOK && finePointer.matches) initHeroCursor(gsap);
+    window.addEventListener("pagehide", () => headerObserver?.disconnect(), { once: true });
   }
 
-  function initHeroCursor(gsap) {
+  // Keep the location clock tied to the requested local time zone, independent
+  // of the visitor's device time zone.
+  const clocks = [...document.querySelectorAll("[data-local-clock]")];
+  if (clocks.length) {
+    const updateClocks = () => {
+      const now = new Date();
+      clocks.forEach((clock) => {
+        const timezone = clock.dataset.timezone || "Asia/Colombo";
+        const formatter = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+        clock.dateTime = now.toISOString();
+        clock.textContent = formatter.format(now);
+      });
+    };
+    updateClocks();
+    window.setInterval(updateClocks, 1000);
+  }
+
+  // One site-wide cursor: it follows the pointer everywhere and expands only
+  // when the pointer crosses an interactive element.
+  if (finePointer.matches && motionOK) initSiteCursor();
+
+  function initSiteCursor() {
     const cursor = document.createElement("div");
-    cursor.className = "hero-cursor";
+    cursor.className = "site-cursor";
     cursor.setAttribute("aria-hidden", "true");
-    cursor.innerHTML = '<span class="hero-cursor__ring"></span><span class="hero-cursor__dot"></span>';
+    cursor.innerHTML = '<span class="site-cursor__ring"></span><span class="site-cursor__dot"></span>';
     document.body.append(cursor);
-    const ring = cursor.querySelector(".hero-cursor__ring");
-    let customCursorActive = false;
+    document.body.classList.add("has-site-cursor");
+    const ring = cursor.querySelector(".site-cursor__ring");
+    const interactive = "a, button, [role='button'], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile, [data-cursor-label]";
+    let isVisible = false;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const followPointer = () => {
+      x += (targetX - x) * .24;
+      y += (targetY - y) * .24;
+      cursor.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      if (Math.abs(targetX - x) + Math.abs(targetY - y) > .3) frame = requestAnimationFrame(followPointer);
+      else frame = 0;
+    };
+
     const onMove = (event) => {
       if (event.pointerType === "touch") return;
-      cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-      if (!customCursorActive) {
-        cursor.style.opacity = "1";
-        customCursorActive = true;
-        return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!isVisible) {
+        x = targetX;
+        y = targetY;
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        cursor.classList.add("is-visible");
+        isVisible = true;
       }
+      if (!frame) frame = requestAnimationFrame(followPointer);
     };
     const onOver = (event) => {
-      const target = event.target.closest(".site-nav a, .hero-availability, .work-card, .practice-card, .gallery-tile, [data-cursor-label]");
+      const target = event.target.closest(interactive);
       if (!target) return;
-      const label = target.dataset.cursorLabel || (target.matches(".nav-contact") ? "OPEN" : target.matches(".site-nav a") || target.matches(".hero-availability") ? "" : "VIEW");
+      const label = target.dataset.cursorLabel || (target.matches(".nav-contact, .mobile-talk") ? "TALK" : target.matches(".work-card, .practice-card, .gallery-tile, .fraga-shoot-tile") ? "VIEW" : "");
       ring.textContent = label;
-      gsap.to(ring, { width: label ? 54 : 44, height: label ? 54 : 44, x: label ? -10 : -5, y: label ? -10 : -5, duration: 0.24, ease: "power2.out" });
+      cursor.classList.add("is-active");
     };
     const onOut = (event) => {
-      if (event.target.closest(".site-nav a, .hero-availability, .work-card, .practice-card, .gallery-tile, [data-cursor-label]")) {
+      const target = event.target.closest(interactive);
+      if (target && (!event.relatedTarget || !target.contains(event.relatedTarget))) {
         ring.textContent = "";
-        gsap.to(ring, { width: 34, height: 34, x: 0, y: 0, duration: 0.2, ease: "power2.out" });
+        cursor.classList.remove("is-active");
       }
     };
-    const onDown = () => gsap.to(ring, { scale: 0.78, duration: 0.1, yoyo: true, repeat: 1, ease: "power1.out" });
-    const onViewportLeave = (event) => {
+    const onDown = () => cursor.classList.add("is-pressed");
+    const onUp = () => cursor.classList.remove("is-pressed");
+    const onLeave = (event) => {
       if (event.relatedTarget !== null) return;
-      customCursorActive = false;
-      cursor.style.opacity = "0";
+      isVisible = false;
+      cursor.classList.remove("is-visible", "is-active", "is-pressed");
     };
     const onPageHide = () => {
       cursor.remove();
+      document.body.classList.remove("has-site-cursor");
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerout", onOut);
-      document.removeEventListener("pointerout", onViewportLeave);
       document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerup", onUp);
     };
+
     document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
     document.addEventListener("pointerout", onOut, { passive: true });
-    document.addEventListener("pointerout", onViewportLeave, { passive: true });
     document.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("pointerup", onUp, { passive: true });
+    document.addEventListener("pointerout", onLeave, { passive: true });
     window.addEventListener("pagehide", onPageHide, { once: true });
   }
 

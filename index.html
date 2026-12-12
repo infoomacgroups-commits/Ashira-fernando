@@ -12,17 +12,17 @@
   <link rel="icon" href="assets/ashira-mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Oswald-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/MyriadPro-Regular.otf" as="font" type="font/otf" crossorigin>
-  <link rel="preload" as="image" href="assets/images/hero/ashira-confident-cutout.png" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/hero/ashira-portrait.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/images/geometry-home-card.jpg">
   <link rel="preload" as="image" href="assets/images/neuromagination/01-concept-board.jpg">
-  <link rel="stylesheet" href="styles.css?v=portrait-layout-r8">
+  <link rel="stylesheet" href="styles.css?v=ashira-hero-r1">
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
-  <script src="hero-motion.js?v=single-track-hero-r10" defer></script>
+  <script src="hero-motion.js?v=ashira-hero-r1" defer></script>
   <script src="work-media.js?v=textile-aspect-r1" defer></script>
   <script src="catalog.js?v=work-index-r3" defer></script>
   <script src="assets/vendor/framer-motion-dom.js" defer></script>
-  <script src="script.js?v=active-nav-hidden-sections-r1" defer></script>
+  <script src="script.js?v=ashira-mobile-nav-r1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,37 +35,37 @@
     </button>
     <nav class="site-nav" id="siteNav" aria-label="Main navigation">
       <a href="#top" data-view-target="home">Home</a>
-      <a href="#work" data-view-target="academic">Academic work</a>
-      <a href="#practice" data-view-target="professional">Professional work</a>
       <a href="#about" data-view-target="about">About</a>
+      <a href="#practice" data-view-target="professional">Projects</a>
       <a class="nav-contact" href="#contact" data-view-target="contact">Contact</a>
+      <div class="header-meta" aria-label="Availability and location">
+        <span class="header-meta-item"><i class="availability-dot" aria-hidden="true"></i><span>Open to opportunities</span></span>
+        <span class="header-meta-item header-meta-location">Sri Lanka</span>
+        <time class="header-meta-item header-clock" data-local-clock data-timezone="Asia/Colombo">Colombo · --:--:--</time>
+      </div>
     </nav>
+    <a class="mobile-talk" href="#contact" data-view-target="contact">Let’s Talk <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="main">
     <div class="page-view home-view" id="view-home" data-page-view="home">
     <section class="hero hero-editorial" id="top" aria-labelledby="heroTitle">
-      <h1 class="hero-accessible-title" id="heroTitle">Ashira Fernando</h1>
-      <div class="hero-marquee" aria-hidden="true">
-        <div class="hero-marquee-track"><span>ASHIRA FERNANDO</span><span>ASHIRA FERNANDO</span></div>
-      </div>
-      <div class="hero-media" aria-hidden="true">
-        <picture class="hero-picture">
-          <source media="(min-width: 769px)" srcset="assets/images/hero/ashira-confident-cutout.png">
-          <img class="hero-photo" src="assets/images/hero/ashira-confident-cutout.png" alt="" fetchpriority="high">
-        </picture>
-      </div>
-      <div class="hero-copy">
-        <div class="hero-intro">
-          <p class="hero-kicker">Fashion Designer</p>
-          <p class="hero-tagline"><span class="hero-tagline-line">Designing Dreams,</span><span class="hero-tagline-line">Stitching Stories.</span></p>
-          <p class="hero-summary">Creating contemporary fashion through design, detail and visual storytelling.</p>
+      <h1 class="hero-accessible-title" id="heroTitle">Ashira Omashee Fernando</h1>
+      <div class="hero-inner">
+        <div class="hero-marquee" aria-hidden="true">
+          <div class="hero-marquee-track"><span>ASHIRA OMASHEE FERNANDO —</span><span>ASHIRA OMASHEE FERNANDO —</span></div>
         </div>
-        <div class="hero-specialty" aria-label="Professional roles">
-          <span>Fashion Designer</span><span>Apparel CAD Artist</span><span>Graphic &amp; Textile Designer</span>
+        <div class="hero-media">
+          <img class="hero-photo" src="assets/images/hero/ashira-portrait.webp" alt="Portrait of Ashira Omashee Fernando" fetchpriority="high">
         </div>
-        <a class="hero-cta" href="#practice" data-view-target="professional">Explore My Work <span aria-hidden="true">↗</span></a>
-        <a class="hero-scroll" href="#work" data-view-target="academic"><span>Scroll to explore</span><span class="hero-scroll-arrow" aria-hidden="true">↓</span></a>
+        <div class="hero-bottom">
+          <ul class="hero-services" aria-label="Design services">
+            <li><span>Fashion Designer</span><span class="service-bars" role="img" aria-label="1 of 3 bars filled"><i class="is-filled"></i><i></i><i></i></span></li>
+            <li><span>Apparel CAD Artist</span><span class="service-bars" role="img" aria-label="2 of 3 bars filled"><i class="is-filled"></i><i class="is-filled"></i><i></i></span></li>
+            <li><span>Graphic &amp; Textile Designer</span><span class="service-bars" role="img" aria-label="3 of 3 bars filled"><i class="is-filled"></i><i class="is-filled"></i><i class="is-filled"></i></span></li>
+          </ul>
+          <p class="hero-summary">I develop concepts, garments, technical drawings and production-ready artwork for international clients. My practice spans fashion, textiles, graphic design and digital visual communication.</p>
+        </div>
       </div>
     </section>
 
