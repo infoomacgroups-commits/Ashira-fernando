@@ -5251,9 +5251,7 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
   .hero-editorial .hero-marquee-track--css-motion { animation: none !important; transform: none !important; }
   .hero-editorial.is-motion-ready .hero-photo { animation: none !important; }
   .hero-editorial .hero-photo { transition: none; transform: none !important; }
-  .site-cursor { display: none !important; }
-  body.has-site-cursor,
-  body.has-site-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile) { cursor: auto !important; }
+  .site-cursor__ring { transition: none; }
 }
 
 /* Center the portrait in a clearly framed frosted card above the name ticker. */
@@ -5263,6 +5261,9 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
   --hero-card-shadow: 0 28px 78px rgba(31, 29, 26, .17), 0 5px 18px rgba(31, 29, 26, .08), inset 0 1px 0 rgba(255, 255, 255, .85);
 }
 .hero-editorial .hero-media {
+  left: 50%;
+  right: auto;
+  bottom: auto;
   top: 50%;
   width: 308px;
   height: clamp(320px, 42svh, 378px);
@@ -5301,6 +5302,9 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
 @media (max-width: 809px) {
   .hero-editorial .hero-media {
     top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
     width: 100%;
     height: 400px;
     padding: 12px;

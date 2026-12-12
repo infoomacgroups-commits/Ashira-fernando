@@ -69,7 +69,7 @@
   // when the pointer crosses an interactive element.
   // Some embedded browsers report a coarse pointer even with a mouse attached.
   // Track real mouse / pen events instead of gating the site cursor on that hint.
-  if (motionOK) initSiteCursor();
+  initSiteCursor();
 
   function initSiteCursor() {
     const cursor = document.createElement("div");
@@ -106,6 +106,12 @@
         cursor.classList.add("is-visible");
         isVisible = true;
       }
+      if (reduceMotion.matches) {
+        x = targetX;
+        y = targetY;
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        return;
+      }
       if (!frame) frame = requestAnimationFrame(followPointer);
     };
     const onOver = (event) => {
@@ -133,6 +139,7 @@
       cursor.remove();
       document.body.classList.remove("has-site-cursor");
       document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("mousemove", onMove);
       document.removeEventListener("pointerover", onOver);
       document.removeEventListener("pointerout", onOut);
       document.removeEventListener("pointerdown", onDown);
@@ -140,6 +147,7 @@
     };
 
     document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
     document.addEventListener("pointerout", onOut, { passive: true });
     document.addEventListener("pointerdown", onDown, { passive: true });
