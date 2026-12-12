@@ -67,7 +67,9 @@
 
   // One site-wide cursor: it follows the pointer everywhere and expands only
   // when the pointer crosses an interactive element.
-  if (finePointer.matches && motionOK) initSiteCursor();
+  // Some embedded browsers report a coarse pointer even with a mouse attached.
+  // Track real mouse / pen events instead of gating the site cursor on that hint.
+  if (motionOK) initSiteCursor();
 
   function initSiteCursor() {
     const cursor = document.createElement("div");
