@@ -79,6 +79,16 @@
     document.body.append(cursor);
     document.body.classList.add("has-site-cursor");
     const ring = cursor.querySelector(".site-cursor__ring");
+    // Modal dialogs are rendered in the browser's top layer, above body-level
+    // fixed elements regardless of z-index. Keep the cursor inside the most
+    // recently opened dialog so it remains visible in project and image views.
+    const syncCursorLayer = () => {
+      const openDialogs = document.querySelectorAll("dialog[open]");
+      const layer = openDialogs.length ? openDialogs[openDialogs.length - 1] : document.body;
+      if (cursor.parentElement !== layer) layer.append(cursor);
+    };
+    const dialogObserver = new MutationObserver(syncCursorLayer);
+    dialogObserver.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
     const interactive = "a, button, [role='button'], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile, [data-cursor-label]";
     let isVisible = false;
     let frame = 0;
@@ -139,6 +149,7 @@
       cursor.classList.remove("is-visible", "is-active", "is-pressed");
     };
     const onPageHide = () => {
+      dialogObserver.disconnect();
       cursor.remove();
       document.body.classList.remove("has-site-cursor", "has-pointer-cursor");
       document.removeEventListener("pointermove", onMove);
