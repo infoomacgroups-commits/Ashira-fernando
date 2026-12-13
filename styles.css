@@ -5335,3 +5335,12 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
     object-position: center 24%;
   }
 }
+
+/* Give the three academic research cards room for their portrait artwork. */
+.work-index #researchCategoryCards .work-card-visual {
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+.work-index #researchCategoryCards .work-card-visual img {
+  object-fit: contain;
+}
