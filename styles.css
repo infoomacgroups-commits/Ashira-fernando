@@ -4936,7 +4936,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
   --hero-foreground: #191919;
   --hero-muted: #6d7374;
   --hero-accent: #687174;
-  --hero-bar-filled: #687174;
+  --hero-bar-filled: #171817;
   --hero-bar-empty: rgba(104, 113, 116, .24);
   --hero-display: var(--display);
   --hero-copy: var(--body);
@@ -5066,8 +5066,8 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
 .hero-editorial .hero-services li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  justify-content: flex-start;
+  gap: 9px;
   color: var(--hero-foreground);
   font: 500 16px/1.4 var(--hero-display);
   letter-spacing: -.025em;
