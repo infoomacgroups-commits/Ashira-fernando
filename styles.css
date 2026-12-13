@@ -5326,6 +5326,9 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
     width: min(100%, 360px);
     max-width: 100%;
     align-self: center;
+    /* Older compact-mobile rules offset the card with the individual
+       translate property, which transform:none does not reset. */
+    translate: none;
   }
   .hero-editorial .hero-photo {
     object-fit: cover;
