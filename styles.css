@@ -5113,8 +5113,8 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
 .site-cursor__dot { position: absolute; top: -2px; left: -2px; width: 4px; height: 4px; border-radius: 50%; background: var(--hero-foreground); }
 .site-cursor.is-active .site-cursor__ring { width: 48px; height: 48px; margin: -7px; background: rgba(245,243,239,.72); }
 .site-cursor.is-pressed .site-cursor__ring { transform: scale(.82); }
-body.has-site-cursor,
-body.has-site-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile) { cursor: none !important; }
+body.has-site-cursor.has-pointer-cursor,
+body.has-site-cursor.has-pointer-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile) { cursor: none !important; }
 body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
 
 @media (min-width: 810px) and (max-width: 1023px) {
@@ -5317,4 +5317,18 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-editorial .hero-media { transition: none; }
+}
+
+/* Keep the native cursor until the custom one has actually appeared. On narrow
+   screens, use a centered portrait card so it cannot hug the viewport edge. */
+@media (max-width: 809px) {
+  .hero-editorial .hero-media {
+    width: min(100%, 360px);
+    max-width: 100%;
+    align-self: center;
+  }
+  .hero-editorial .hero-photo {
+    object-fit: cover;
+    object-position: center 24%;
+  }
 }

@@ -97,6 +97,8 @@
 
     const onMove = (event) => {
       if (event.pointerType === "touch") return;
+      // Hide the system pointer only after this cursor can replace it.
+      document.body.classList.add("has-pointer-cursor");
       targetX = event.clientX;
       targetY = event.clientY;
       if (!isVisible) {
@@ -133,11 +135,12 @@
     const onLeave = (event) => {
       if (event.relatedTarget !== null) return;
       isVisible = false;
+      document.body.classList.remove("has-pointer-cursor");
       cursor.classList.remove("is-visible", "is-active", "is-pressed");
     };
     const onPageHide = () => {
       cursor.remove();
-      document.body.classList.remove("has-site-cursor");
+      document.body.classList.remove("has-site-cursor", "has-pointer-cursor");
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("pointerover", onOver);
