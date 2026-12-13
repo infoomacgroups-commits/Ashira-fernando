@@ -2227,7 +2227,7 @@ main section[id]:not(#top):not(.is-in-view) :is(h2, h3) { opacity: 0.82; }
 .fraga-sketch-heading p{max-width:46ch}
 .fraga-sketch-count{flex:none;padding:9px 12px;border:1px solid rgba(111,100,85,.24);border-radius:999px;color:#6d6256;font:400 9px/1 FragaMono,monospace;letter-spacing:.08em}
 .fraga-sketch-grid{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(230px,29vw,380px);grid-template-rows:1fr;gap:clamp(12px,1.8vw,20px);min-width:0;overflow-x:auto;overflow-y:hidden;padding:0 1px 12px;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-color:rgba(103,94,81,.46) transparent;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.fraga-sketch-tile{min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.fraga-sketch-tile{min-width:0;scroll-snap-align:start;scroll-snap-stop:normal}
 .fraga-sketch-tile .gallery-image{height:auto;aspect-ratio:1048/1500;border:1px solid rgba(101,91,77,.12);border-radius:14px;background:#f0ede6}
 .fraga-sketch-tile .gallery-image img{object-fit:contain}
 .fraga-shoot-section{padding-top:clamp(14px,2vw,24px)}

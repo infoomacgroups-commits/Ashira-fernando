@@ -5,6 +5,13 @@
   if (!data) return;
   const $ = (selector, root = document) => root.querySelector(selector);
   const esc = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const optimizedImageSrc = (source = "") => {
+    const value = String(source);
+    const suffixStart = value.search(/[?#]/);
+    const path = suffixStart < 0 ? value : value.slice(0, suffixStart);
+    const suffix = suffixStart < 0 ? "" : value.slice(suffixStart);
+    return `${window.OPTIMIZED_IMAGE_MAP?.[path] || path}${suffix}`;
+  };
   const featured = $("#featuredProjects");
   const professional = $("#professionalProjects");
   const research = $("#researchList");
@@ -77,7 +84,7 @@
 
   const groupSlug = (value) => String(value || "work").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-  featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(p.cover)}" alt="${esc(p.alt)}" loading="lazy"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
+  featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(optimizedImageSrc(p.cover))}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
 
   const practiceOrder = ["garment-design", "visual-communication", "technical-development", "textile-surface"];
   professional.innerHTML = [...data.professional].sort((a, b) => practiceOrder.indexOf(a.id) - practiceOrder.indexOf(b.id)).map((p, index) => {
@@ -92,12 +99,12 @@
     const selectedCover = practiceCovers[p.id];
     const cover = selectedCover?.src || p.cover || first?.src || "assets/ashira-mark.svg";
     const coverAlt = selectedCover?.alt || p.coverAlt;
-    const visual = `<span class="practice-visual"><img src="${esc(cover)}" alt="${esc(coverAlt)}" loading="${index < 2 ? "eager" : "lazy"}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ""}><span class="card-open" aria-hidden="true">↗</span></span>`;
+    const visual = `<span class="practice-visual"><img src="${esc(optimizedImageSrc(cover))}" alt="${esc(coverAlt)}" loading="${index < 2 ? "eager" : "lazy"}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ""}><span class="card-open" aria-hidden="true">↗</span></span>`;
     return `<button class="practice-card ${p.id === "visual-communication" ? "practice-card--visual-communication" : ""} ${p.id === "technical-development" ? "practice-card--technical-development" : ""}" type="button" data-professional="${esc(p.id)}" data-reveal style="--reveal-index:${index}">${visual}<h3>${esc(p.title)}</h3><p>${esc(p.cardDescription || p.description)}</p></button>`;
   }).join("");
 
   const archiveReports = data.reports;
-  const researchReportCard = (report, index) => `<article class="research-item" data-reveal data-research-index="${index}" data-research-title="${esc(report.title)}" data-research-category="${esc(report.category)}" data-research-subtitle="${esc(report.subtitle)}" style="--reveal-index:${index % 2}"><a class="research-cover" href="${esc(report.pdf)}" target="_blank" rel="noopener" aria-label="View ${esc(report.title)}"><img src="${esc(report.cover)}" alt="Cover of ${esc(report.title)}" loading="lazy" decoding="async"></a><div class="research-copy"><span class="research-type">${esc(report.type)}</span><h3>${esc(report.title)}</h3><span class="research-subtitle">${esc(report.subtitle)}</span><p>${esc(report.description)}</p><div class="research-actions"><a href="${esc(report.pdf)}" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a href="${esc(report.pdf)}" download>Download PDF <span aria-hidden="true">↓</span></a></div></div></article>`;
+  const researchReportCard = (report, index) => `<article class="research-item" data-reveal data-research-index="${index}" data-research-title="${esc(report.title)}" data-research-category="${esc(report.category)}" data-research-subtitle="${esc(report.subtitle)}" style="--reveal-index:${index % 2}"><a class="research-cover" href="${esc(report.pdf)}" target="_blank" rel="noopener" aria-label="View ${esc(report.title)}"><img src="${esc(optimizedImageSrc(report.cover))}" alt="Cover of ${esc(report.title)}" loading="lazy" decoding="async"></a><div class="research-copy"><span class="research-type">${esc(report.type)}</span><h3>${esc(report.title)}</h3><span class="research-subtitle">${esc(report.subtitle)}</span><p>${esc(report.description)}</p><div class="research-actions"><a href="${esc(report.pdf)}" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a href="${esc(report.pdf)}" download>Download PDF <span aria-hidden="true">↓</span></a></div></div></article>`;
   research.innerHTML = archiveReports.map((report, index) => researchReportCard(report, index)).join("");
   researchTotal.textContent = String(archiveReports.length).padStart(2, "0");
   const researchItems = [...research.querySelectorAll(".research-item")];
@@ -183,12 +190,13 @@
         const tile = (image, className = "", loading = "lazy") => {
           const label = image.label || "Fragaligence artwork";
           const caption = className.includes("fraga-shoot-tile") || className.includes("fraga-board-tile") ? "" : `<span class="gallery-caption">${esc(label)}</span>`;
-          return `<button type="button" class="gallery-tile fraga-image-tile ${className}" ${className === "fraga-board-tile" ? "" : "data-reveal"} style="--reveal-index:${image.index % 10}" data-image-index="${image.index}" aria-label="Open ${esc(label)} in image viewer"><span class="gallery-image"><img src="${className === "fraga-board-tile" ? "assets/images/fragaligence/development-board-preview.webp" : esc(image.src)}" alt="${esc(label)}" loading="${className === "fraga-board-tile" ? "eager" : loading}" decoding="async"></span>${caption}</button>`;
+          const tileSrc = className === "fraga-board-tile" ? "assets/images/fragaligence/development-board-preview.webp" : image.src;
+          return `<button type="button" class="gallery-tile fraga-image-tile ${className}" ${className === "fraga-board-tile" ? "" : "data-reveal"} style="--reveal-index:${image.index % 10}" data-image-index="${image.index}" aria-label="Open ${esc(label)} in image viewer"><span class="gallery-image"><img src="${esc(optimizedImageSrc(tileSrc))}" alt="${esc(label)}" loading="${className === "fraga-board-tile" ? "eager" : loading}" decoding="async"></span>${caption}</button>`;
         };
         const board = gallery.find((image) => image.group === "Complete layout");
         const portfolioPages = gallery.filter((image) => image.group === "Portfolio pages");
         const sketchPages = gallery.filter((image) => image.group === "Sketchbook");
-        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / SKETCHBOOK</span><h3 id="fragaSketchTitle" data-no-letter-motion>Fragaligence sketchbook</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Fragaligence</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous sketch page" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Fragaligence sketchbook pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile", "eager")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next sketch page" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Sketchbook gallery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
+        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / SKETCHBOOK</span><h3 id="fragaSketchTitle" data-no-letter-motion>Fragaligence sketchbook</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Fragaligence</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous sketch page" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Fragaligence sketchbook pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next sketch page" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Sketchbook gallery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
         const stageNav = storyStages.map(([title], index) => `<button type="button" data-fraga-stage-index="${index}" aria-pressed="${index === 0}"><span>${String(index + 1).padStart(2, "0")}</span>${esc(title)}</button>`).join("");
         const stageMarkers = storyStages.map((_, index) => `<span class="fraga-scroll-marker" data-fraga-marker="${index}" style="--marker-position:${[2, 21, 44, 68, 87, 97][index]}%" aria-hidden="true"></span>`).join("");
         const shootGroups = [...new Set(gallery.filter((image) => image.group?.startsWith("Lookbook / ")).map((image) => image.group))];
@@ -273,9 +281,9 @@
             ? `--reveal-index:${localIndex % 18};--masonry-rotate:${masonryRotations[localIndex % masonryRotations.length]}deg`
             : `--reveal-index:${image.index % 12}`;
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
-          const photo = `<img${imageClass} src="${esc(tileSrc)}" alt="${esc(label)}"${aspectAttribute} loading="${loading}" decoding="async"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
+          const photo = `<img${imageClass} src="${esc(optimizedImageSrc(tileSrc))}" alt="${esc(label)}"${aspectAttribute} loading="${loading}" decoding="async"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = group === "Pure Xpressions campaign"
-            ? `<picture><source media="${campaignMedia}" srcset="${campaignLandscape}">${photo}</picture>`
+            ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
             : photo;
           const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}" data-reveal style="${inlineStyle}" data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(label)}"><span class="gallery-image">${art}</span>${caption && !graphics ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;
           if (!graphics) return tile;
@@ -432,7 +440,11 @@
       const onNext = () => goTo(activeIndex + 1);
       const onNativeScroll = () => updateControls(rail.scrollLeft);
       const onWheel = (event) => {
-        const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+        // Let ordinary vertical wheel input keep scrolling the project dialog.
+        // Only deliberate horizontal gestures, or Shift+wheel, move the rail.
+        const horizontalIntent = event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        if (!horizontalIntent) return;
+        const delta = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
         if (!delta) return;
         const destination = clamp(rail.scrollLeft + delta, 0, maxX());
         if (destination !== rail.scrollLeft) {
@@ -674,7 +686,7 @@
   }
   const apparelCutouts = new Map();
 
-  function createApparelCutout(image, knownWhiteBackdrop) {
+  function createApparelCutoutOnMainThread(image, knownWhiteBackdrop) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.min(96, image.naturalWidth);
     canvas.height = Math.min(96, image.naturalHeight);
@@ -741,12 +753,57 @@
     });
   }
 
+  // Keep the pixel flood-fill off the UI thread so gallery scrolling stays
+  // responsive while apparel photos receive their transparent cutouts.
+  let apparelCutoutWorker = null;
+  let apparelCutoutWorkerUnavailable = false;
+  let apparelCutoutJobId = 0;
+  const apparelCutoutJobs = new Map();
+  function getApparelCutoutWorker() {
+    if (apparelCutoutWorker || apparelCutoutWorkerUnavailable || !window.Worker || !window.createImageBitmap) return apparelCutoutWorker;
+    try {
+      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r1", document.baseURI));
+      apparelCutoutWorker.onmessage = ({ data }) => {
+        const job = apparelCutoutJobs.get(data.id);
+        if (!job) return;
+        apparelCutoutJobs.delete(data.id);
+        if (data.error) job.reject(new Error(data.error));
+        else job.resolve(data.blob || null);
+      };
+      apparelCutoutWorker.onerror = (event) => {
+        apparelCutoutWorkerUnavailable = true;
+        apparelCutoutJobs.forEach(({ reject }) => reject(event.error || new Error("Image worker failed")));
+        apparelCutoutJobs.clear();
+        apparelCutoutWorker?.terminate();
+        apparelCutoutWorker = null;
+      };
+    } catch {
+      apparelCutoutWorkerUnavailable = true;
+    }
+    return apparelCutoutWorker;
+  }
+  function createApparelCutout(image, knownWhiteBackdrop) {
+    const worker = getApparelCutoutWorker();
+    if (!worker) return createApparelCutoutOnMainThread(image, knownWhiteBackdrop);
+    const jobId = ++apparelCutoutJobId;
+    return createImageBitmap(image).then((bitmap) => new Promise((resolve, reject) => {
+      apparelCutoutJobs.set(jobId, { resolve, reject });
+      try {
+        worker.postMessage({ id: jobId, bitmap, knownWhiteBackdrop }, [bitmap]);
+      } catch (error) {
+        apparelCutoutJobs.delete(jobId);
+        bitmap.close?.();
+        reject(error);
+      }
+    })).then((blob) => blob ? URL.createObjectURL(blob) : null).catch(() => createApparelCutoutOnMainThread(image, knownWhiteBackdrop));
+  }
+
   async function prepareApparelImage(image) {
     if (!image.naturalWidth || image.src.startsWith("blob:")) return;
     const source = image.src;
     try {
       if (!apparelCutouts.has(source)) {
-        const pocketSample = /textile-surface\/embroidery-pocket-embroideries-closeup-sample\.jpg$/.test(source);
+        const pocketSample = /textile-surface\/embroidery-pocket-embroideries-closeup-sample\.jpg(?:\.webp)?$/i.test(source);
         apparelCutouts.set(source, createApparelCutout(image, pocketSample || image.classList.contains("apparel-white-backdrop")));
       }
       const cutout = await apparelCutouts.get(source);
@@ -779,15 +836,18 @@
     lightboxImage.classList.remove("is-changing");
     lightboxImage.alt = image.label;
     lightboxImage.classList.toggle("lightbox-image--technical", project === "technical-development" && image.src.includes("source-pdf-pages/"));
-    lightboxImage.onerror = lightboxSrc !== image.src ? () => {
-      lightboxImage.onerror = null;
-      lightboxImage.src = image.src;
-    } : null;
+    const imageSources = [...new Set([optimizedImageSrc(lightboxSrc), lightboxSrc, optimizedImageSrc(image.src), image.src])];
+    let imageSourceIndex = 0;
+    lightboxImage.onerror = () => {
+      imageSourceIndex += 1;
+      if (imageSourceIndex < imageSources.length) lightboxImage.src = imageSources[imageSourceIndex];
+      else lightboxImage.onerror = null;
+    };
     lightboxImage.classList.toggle("apparel-white-backdrop", Boolean(window.APPAREL_WHITE_BACKDROPS?.has(image.src)));
     const neutralBackdrop = project === "textile-surface" || (project === "visual-communication" && image.group === "other Technical CADs");
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
     lightboxImage.onload = project === "garment-design" || project === "technical-development" || neutralBackdrop ? () => prepareApparelImage(lightboxImage) : null;
-    lightboxImage.src = lightboxSrc;
+    lightboxImage.src = imageSources[imageSourceIndex];
     requestAnimationFrame(() => {
       lightboxImage.classList.add("is-changing");
       window.setTimeout(() => lightboxImage.classList.remove("is-changing"), 190);
@@ -930,7 +990,7 @@
   $("#researchCategoryCards").innerHTML = researchCategories.map(({ hash, label, category, cover }) => {
     const reports = archiveReports.filter((report) => report.category === category);
     return `<a class="work-card work-card--reference-cover" href="#${hash}" data-view-target="research" data-reveal>
-      <span class="work-card-visual"><img src="${esc(cover)}" alt="" loading="lazy"></span>
+      <span class="work-card-visual"><img src="${esc(optimizedImageSrc(cover))}" alt="" loading="lazy" decoding="async"></span>
       <h4>${esc(label)}</h4><p>${reports.length} ${reports.length === 1 ? "report" : "reports"}</p>
     </a>`;
   }).join("");
