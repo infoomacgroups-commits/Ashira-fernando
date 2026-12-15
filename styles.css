@@ -4195,6 +4195,14 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   align-items:stretch;
   gap:clamp(14px,2vw,24px);
 }
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile{
+  content-visibility:visible;
+  contain-intrinsic-size:none;
+}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile[data-reveal]{
+  opacity:1;
+  transform:none;
+}
 .project-gallery--geometry .gallery-tile--lead{grid-column:span 5;grid-row:span 2}
 .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(2){grid-column:span 7}
 .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3){grid-column:span 4}
