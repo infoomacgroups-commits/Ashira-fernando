@@ -912,7 +912,9 @@
     if (modestwear) {
       const styleParts = String(image.label || "").split(" / ");
       const productName = styleParts[1] || "Modestwear design";
-      const productImages = gallery.filter((candidate) => candidate.group === "Modest wear" && candidate.label.split(" / ").slice(0, 2).join(" / ") === styleParts.slice(0, 2).join(" / "));
+      const productImages = gallery
+        .filter((candidate) => candidate.group === "Modest wear" && candidate.label.split(" / ").slice(0, 2).join(" / ") === styleParts.slice(0, 2).join(" / "))
+        .sort((a, b) => apparelImageOrder(a) - apparelImageOrder(b));
       modestTitle.textContent = productName;
       modestDescription.textContent = modestwearDescriptions[productName] || "A refined modestwear silhouette developed through material, proportion and garment detail.";
       modestThumbnails.innerHTML = productImages.map((candidate, index) => `<button class="modest-detail-thumb" type="button" style="--thumb-order:${index}" data-modest-image-index="${candidate.index}" aria-current="${candidate.index === activeIndex}"><img src="${esc(optimizedImageSrc(candidate.src))}" alt="${esc(productName)} · ${esc(apparelImageCaption(candidate))}" loading="lazy" decoding="async"><span>${esc(apparelImageCaption(candidate))}</span></button>`).join("");
