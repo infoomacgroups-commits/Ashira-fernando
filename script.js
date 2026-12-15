@@ -183,7 +183,7 @@
       else product = apparelTitleCase(clean) || "Pants CAD";
     } else if (originalGroup === "Legging and Vest") {
       section = "Legging & Vest Tech Pack";
-      product = /vest/.test(source) || /vest$/.test(label) ? "Vest" : "Legging";
+      product = /legging/.test(label) ? "Legging" : /vest/.test(label) ? "Vest" : /vest/.test(source) ? "Vest" : "Legging";
     } else if (originalGroup === "Denim Design") {
       section = "Denim Design";
       product = "Denim Development Sheets";
