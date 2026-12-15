@@ -2171,7 +2171,7 @@ main section[id]:not(#top):not(.is-in-view) :is(h2, h3) { opacity: 0.82; }
 .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .project-gallery--geometry .gallery-tile--lead{grid-column:span 2;grid-row:span 2}
 .project-gallery--geometry .gallery-tile--lead .gallery-image{height:clamp(360px,48vw,620px)}
-.project-gallery--geometry .gallery-tile--final{grid-column:1/-1}
+.project-gallery--geometry .gallery-tile--final{grid-column:span 5}
 .project-gallery--geometry .gallery-tile--final .gallery-image{height:min(62svh,680px)}
 .project-gallery--neuromagination .gallery-section--concept-and-development .gallery-section-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .project-gallery--neuromagination .gallery-section--fashion-shoot .gallery-section-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
@@ -4188,46 +4188,55 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   }
 }
 
-/* Geometry boards retain their natural landscape proportions in a compact grid. */
+/* Restore Geometry's editorial composition and pack the open cells with its boards. */
 .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  grid-auto-flow:row;
-  align-items:start;
-  gap:clamp(18px,2vw,28px);
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-auto-flow:dense;
+  align-items:stretch;
+  gap:clamp(14px,2vw,24px);
 }
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile,
-.project-gallery--geometry .gallery-tile--lead,
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(2),
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3),
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(4),
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(5),
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(6),
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(7),
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile--final{
-  grid-column:auto;
-  grid-row:auto;
-}
-.project-gallery--geometry .gallery-section--collection-development .gallery-image,
-.project-gallery--geometry .gallery-tile--lead .gallery-image,
-.project-gallery--geometry .gallery-tile--final .gallery-image{
-  height:auto;
-  min-height:0;
-  aspect-ratio:auto;
+.project-gallery--geometry .gallery-tile--lead{grid-column:span 5;grid-row:span 2}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(2){grid-column:span 7}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3){grid-column:span 4}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(4){grid-column:span 3}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(5){grid-column:span 5}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(6){grid-column:span 4}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(7){grid-column:span 3}
+.project-gallery--geometry .gallery-tile--final{grid-column:1/-1}
+.project-gallery--geometry .gallery-section--collection-development .gallery-image{
+  height:clamp(220px,25vw,380px);
+  aspect-ratio:1.4;
   overflow:hidden;
-  background:transparent;
+  background:#e5e8e8;
 }
+.project-gallery--geometry .gallery-tile--lead .gallery-image{height:100%;min-height:460px;aspect-ratio:auto}
+.project-gallery--geometry .gallery-tile--final .gallery-image{height:clamp(220px,25vw,380px);aspect-ratio:1.4}
 .project-gallery--geometry .gallery-section--collection-development .gallery-image img{
   display:block;
   width:100%;
-  height:auto;
-  aspect-ratio:auto;
-  object-fit:contain;
+  height:100%;
+  object-fit:cover;
 }
-@media(max-width:859px){
-  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1000px){
+  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .project-gallery--geometry .gallery-tile--lead{grid-column:span 3;grid-row:span 2}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(n+2):nth-child(-n+4){grid-column:span 3}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(5){grid-column:span 3}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(n+6):nth-child(-n+7){grid-column:span 3}
+  .project-gallery--geometry .gallery-tile--final{grid-column:span 3}
 }
-@media(max-width:520px){
-  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){
+  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(n){grid-column:span 1;grid-row:auto}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-tile--final{grid-column:1/-1}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-image{height:clamp(220px,46vw,360px);min-height:0;aspect-ratio:1.4}
+  .project-gallery--geometry .gallery-tile--lead .gallery-image{height:clamp(300px,70vw,520px);min-height:0;aspect-ratio:auto}
+  .project-gallery--geometry .gallery-tile--final .gallery-image{height:min(62svh,560px);aspect-ratio:auto}
+}
+@media(max-width:480px){
+  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:1fr}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(n){grid-column:1/-1}
+  .project-gallery--geometry .gallery-section--collection-development .gallery-image{height:min(72svh,480px)}
 }
 @media(prefers-reduced-motion:reduce){
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a,
