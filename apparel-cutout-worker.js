@@ -10,24 +10,24 @@ self.onmessage = async ({ data }) => {
     if (!sampleContext) throw new Error("Canvas is unavailable in this worker");
     sampleContext.drawImage(bitmap, 0, 0, sampleWidth, sampleHeight);
     const samplePixels = sampleContext.getImageData(0, 0, sampleWidth, sampleHeight).data;
-    const isWhite = (pixels, offset, minimum) => {
+    const isNeutral = (pixels, offset, minimum) => {
       const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
       const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
       return pixels[offset + 3] === 255 && low >= minimum && high - low <= 14;
     };
 
     const neutralBorder = [];
-    let white = 0;
+    let neutralCount = 0;
     for (let step = 0; step < 32; step++) {
       const x = Math.round(step * (sampleWidth - 1) / 31);
       const y = Math.round(step * (sampleHeight - 1) / 31);
       for (const index of [x, (sampleHeight - 1) * sampleWidth + x, y * sampleWidth, y * sampleWidth + sampleWidth - 1]) {
         const offset = index * 4;
-        if (isWhite(samplePixels, offset, 241)) white++;
-        if (isWhite(samplePixels, offset, 225)) neutralBorder.push(Math.min(samplePixels[offset], samplePixels[offset + 1], samplePixels[offset + 2]));
+        if (isNeutral(samplePixels, offset, 205)) neutralCount++;
+        if (isNeutral(samplePixels, offset, 205)) neutralBorder.push(Math.min(samplePixels[offset], samplePixels[offset + 1], samplePixels[offset + 2]));
       }
     }
-    if (!knownWhiteBackdrop && white < 116) {
+    if (!knownWhiteBackdrop && neutralCount < 116) {
       bitmap.close();
       self.postMessage({ id, blob: null });
       return;
@@ -35,7 +35,7 @@ self.onmessage = async ({ data }) => {
 
     neutralBorder.sort((a, b) => a - b);
     const median = neutralBorder[Math.floor(neutralBorder.length / 2)] ?? 250;
-    const backgroundFloor = Math.max(225, Math.min(242, median - 12));
+    const backgroundFloor = Math.max(205, Math.min(242, median - 12));
     const width = bitmap.width;
     const height = bitmap.height;
     const canvas = new OffscreenCanvas(width, height);
@@ -51,7 +51,7 @@ self.onmessage = async ({ data }) => {
 
     function visit(index) {
       const offset = index * 4;
-      if (!isWhite(pixels, offset, backgroundFloor)) return;
+      if (!isNeutral(pixels, offset, backgroundFloor)) return;
       pixels[offset + 3] = 0;
       pending[write++] = index;
     }

@@ -3435,6 +3435,12 @@ body[data-page-view="academic"] #featuredProjects .work-card > p {
   object-fit: contain;
 }
 .project-gallery--garment-design .apparel-product-tile .gallery-caption { font-size: 10px; }
+.project-gallery--garment-design .apparel-product-tile .gallery-image,
+.project-gallery--garment-design .apparel-product-tile .gallery-image img { border-radius: 12px; }
+.project-gallery--garment-design .gallery-style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.project-gallery--garment-design .gallery-style h4 { font-size: clamp(17px, 1.7vw, 22px); }
+.project-gallery--garment-design .apparel-style-note { max-width: 70ch; font-size: 13px; line-height: 1.55; }
+.project-gallery--garment-design .apparel-product-tile .gallery-caption { min-height: 1.4em; margin-top: 7px; font-size: 11px; text-align: center; }
 .apparel-white-backdrop { mix-blend-mode: multiply; }
 dialog.lightbox[data-project="garment-design"][open] { background: #e5e8e8; color: #232321; }
 .lightbox[data-project="garment-design"] :is(.lightbox-toolbar, .lightbox-hint, figcaption) { color: #4a4a45; }
@@ -3445,7 +3451,124 @@ dialog.lightbox[data-project="garment-design"][open] { background: #e5e8e8; colo
 }
 @media (max-width: 700px) {
   .project-gallery--garment-design .gallery-section-grid--styles { grid-template-columns: minmax(0, 1fr); }
-  .project-gallery--garment-design .gallery-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-gallery--garment-design .gallery-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+/* About page: clearer reading size, compact single-column skills and tools. */
+.about-section.about-cv .cv-intro {
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, .72fr);
+  gap: clamp(30px, 7vw, 92px);
+}
+.about-cv .about-copy > p:not(.about-lead):not(.cv-availability) {
+  max-width: 68ch;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.72;
+}
+.about-cv .about-copy > .about-lead { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.55; }
+.about-cv .about-support-column { justify-items: end; }
+.about-cv .cv-portrait { width: min(100%, 370px); }
+.about-cv .cv-availability {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: clamp(22px, 3vw, 34px) 0 0;
+  padding: 14px 20px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 22px;
+  background: var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(18px) saturate(125%);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.about-cv .cv-availability .availability-dot { flex: 0 0 9px; width: 9px; height: 9px; }
+.about-cv .cv-skills { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-inline-start: 20px; }
+.about-cv .cv-skills li { max-width: 62ch; font-size: clamp(15px, 1.1vw, 16px); line-height: 1.55; }
+.about-tools-animation { margin-top: 16px; }
+.about-tools-animation .tools-marquee { margin-inline: -1px; }
+@media (max-width: 700px) {
+  .about-section.about-cv .cv-intro { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .about-cv .about-support-column { justify-items: start; }
+  .about-cv .cv-portrait { width: min(100%, 300px); }
+  .about-cv .cv-availability { padding: 12px 15px; border-radius: 18px; font-size: 13px; }
+  .about-cv .cv-skills { gap: 7px; }
+  .about-cv .cv-skills li { font-size: 15px; }
+  .about-tools-animation { margin-top: 12px; }
+}
+
+/* Modestwear lightbox: large garment view with a moving editorial detail rail. */
+dialog.lightbox--modest-detail[open] {
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, .78fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-items: stretch;
+  gap: clamp(22px, 4vw, 64px);
+  padding: 76px clamp(48px, 8vw, 118px) 54px;
+  overflow: auto;
+  background: #e5e8e8;
+  color: #232321;
+}
+dialog.lightbox--modest-detail .lightbox-figure {
+  grid-column: 1;
+  width: 100%;
+  height: min(78dvh, 850px);
+  padding: 20px;
+  border: 1px solid rgba(89, 95, 94, .15);
+  border-radius: 18px;
+  background: rgba(255,255,255,.38);
+}
+dialog.lightbox--modest-detail .lightbox-figure img { max-height: calc(100% - 42px); }
+dialog.lightbox--modest-detail .lightbox-figure figcaption { color: #525755; font-size: 12px; }
+.modest-lightbox-details {
+  grid-column: 2;
+  align-self: center;
+  max-width: 460px;
+  padding: clamp(18px, 2.5vw, 32px);
+  border: 1px solid rgba(89, 95, 94, .16);
+  border-radius: 24px;
+  background: rgba(255,255,255,.48);
+  box-shadow: 0 18px 54px rgba(38,43,42,.08);
+  backdrop-filter: blur(20px) saturate(120%);
+  animation: modest-details-enter .6s var(--ease) both;
+}
+.modest-lightbox-details[hidden] { display: none !important; }
+.modest-lightbox-details h2 { margin: 10px 0; font: 500 clamp(25px, 3vw, 38px)/1.05 var(--display); }
+.modest-lightbox-details > p { margin: 0 0 22px; color: #575c5b; font: 400 15px/1.65 var(--body); }
+.modest-detail-label { display: block; margin-bottom: 10px; color: var(--muted-text); font: 500 10px/1.3 var(--display); letter-spacing: .14em; }
+.modest-detail-thumbnails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.modest-detail-thumb {
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid rgba(89,95,94,.16);
+  border-radius: 12px;
+  background: rgba(255,255,255,.62);
+  color: #303332;
+  text-align: left;
+  animation: modest-thumb-drop .54s var(--ease) both;
+  animation-delay: calc(var(--thumb-order, 0) * 70ms);
+}
+.modest-detail-thumb[aria-current="true"] { border-color: #626b69; background: rgba(255,255,255,.92); }
+.modest-detail-thumb img { display: block; width: 100%; aspect-ratio: 4/5; border-radius: 8px; object-fit: contain; background: #e5e8e8; }
+.modest-detail-thumb span { display: block; margin: 5px 1px 1px; font: 500 10px/1.3 var(--display); }
+@keyframes modest-details-enter { from { opacity: 0; transform: translate3d(0,-18px,0); } to { opacity: 1; transform: none; } }
+@keyframes modest-thumb-drop { from { opacity: 0; transform: translate3d(0,-12px,0); } to { opacity: 1; transform: none; } }
+@media (max-width: 680px) {
+  dialog.lightbox--modest-detail[open] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(40dvh, 52dvh) auto;
+    gap: 14px;
+    padding: 72px 48px 58px;
+  }
+  dialog.lightbox--modest-detail .lightbox-figure { grid-column: 1; width: 100%; height: 100%; min-height: 0; padding: 10px; }
+  .modest-lightbox-details { grid-column: 1; width: 100%; max-width: none; padding: 16px; }
+  .modest-lightbox-details > p { margin-bottom: 14px; font-size: 14px; }
+  .modest-detail-thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  dialog.lightbox--modest-detail .lightbox-step { top: 33%; width: 34px; height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modest-lightbox-details, .modest-detail-thumb { animation: none !important; }
 }
 .project-gallery--technical-development .gallery-section--tommy-hilfiger .gallery-section-grid {
   display: grid;
@@ -5515,4 +5638,32 @@ body[data-page-view="home"] :is(
 body[data-page-view="home"] #featuredProjects .work-card--reference-cover:hover .work-card-visual img,
 body[data-page-view="home"] #featuredProjects .work-card--reference-cover:focus-visible .work-card-visual img {
   transform:scale(1.18);
+}
+
+/* Technical CAD pages share the garment gallery's measured frame and corner radius. */
+.project-gallery--technical-development .gallery-section .gallery-section-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 18px);
+  column-count: initial;
+}
+.project-gallery--technical-development .gallery-tile { min-width: 0; }
+.project-gallery--technical-development .gallery-image {
+  height: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e5e8e8;
+}
+.project-gallery--technical-development .gallery-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+@media (max-width: 850px) {
+  .project-gallery--technical-development .gallery-section .gallery-section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .project-gallery--technical-development .gallery-section .gallery-section-grid { grid-template-columns: minmax(0, 1fr); }
 }

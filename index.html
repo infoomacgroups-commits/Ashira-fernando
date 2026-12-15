@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="assets/optimized/images/hero/ashira-portrait.webp.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/optimized/images/geometry-home-card.jpg.webp">
   <link rel="preload" as="image" href="assets/optimized/images/neuromagination/01-concept-board.jpg.webp">
-  <link rel="stylesheet" href="styles.css?v=editorial-category-nav-r11">
+  <link rel="stylesheet" href="styles.css?v=about-gallery-r12">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
   <script src="catalog.js?v=work-index-r3" defer></script>
   <script src="assets/vendor/framer-motion-dom.js" defer></script>
   <script src="assets/optimized-images.js?v=ashira-images-r1" defer></script>
-  <script src="script.js?v=portfolio-navigation-r3" defer></script>
+  <script src="script.js?v=portfolio-navigation-r4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -133,7 +133,7 @@
     <div class="page-view" id="view-professional" data-page-view="professional">
     <section class="section practice-section" id="practice" aria-labelledby="practiceTitle">
       <div class="section-heading">
-        <div><span class="section-kicker">PROFESSIONAL / COMMERCIAL</span><h2 id="practiceTitle">Design in Practice</h2></div>
+        <div><span class="section-kicker">PROFESSIONAL / COMMERCIAL</span><h2 id="practiceTitle">Design In Practice</h2></div>
         <p>From garment concepts and production-ready artwork to textile surfaces and brand communication.</p>
       </div>
       <div class="work-index">
@@ -193,11 +193,6 @@
           </aside>
           <div class="research-list" id="researchList"></div>
         </div>
-      <a class="lookbook-glass research-entry" data-reveal style="--reveal-index:6" href="https://heyzine.com/flip-book/e895ae4bf4.html" target="_blank" rel="noopener" aria-label="Open the Fragaligence interactive lookbook">
-        <span class="lookbook-cover"><img src="assets/optimized/images/fragaligence/looks/acceptance-02.jpg.webp" alt="A final Fragaligence collection look" loading="lazy"><span class="lookbook-spine" aria-hidden="true"></span></span>
-        <span class="lookbook-copy"><span class="section-kicker">FRAGALIGENCE / A COLLECTION IN SIX CHAPTERS</span><h3 class="letter-heading">What if broken is beautiful?</h3><span class="lookbook-description">Explore the collection lookbook, from emotional research and concept through design development and final looks.</span><span class="lookbook-action">Open the Fragaligence lookbook <span aria-hidden="true">↗</span></span></span>
-        <span class="research-entry-index" aria-hidden="true"><strong>06</strong><small>Chapters</small></span>
-      </a>
       </div>
     </section>
     </div>
@@ -209,7 +204,7 @@
           <span class="section-kicker">Multidisciplinary designer</span>
           <h2 id="aboutTitle">Ashira Fernando</h2>
           <p class="about-lead">Fashion Designer / Apparel CAD Artist / Graphic &amp; Textile Designer / AI Visualizer</p>
-          <p>I am Ashira Omashee Fernando, a multidisciplinary designer with a foundation in Fashion Design and a growing practice across apparel, graphics, textile design and digital visual communication.</p>
+          <p>I am Ashira Fernando, a multidisciplinary designer with a foundation in Fashion Design and a growing practice across apparel, graphics, textile design and digital visual communication.</p>
           <p>My creative journey began with fashion, where I developed an interest in the relationship between clothing, identity, visual expression and the way design communicates ideas. Over time, my work has expanded into apparel product development, graphic design, textile prints, brand development and digital content creation.</p>
           <p>I have worked on projects for international clients, translating creative briefs and commercial requirements into visual concepts, garment designs, technical illustrations and production-ready artwork.</p>
           <p>Alongside my creative practice, I have developed an interest in marketing, consumer behaviour and fashion psychology, allowing me to approach design from both creative and strategic perspectives.</p>
@@ -341,6 +336,13 @@
     <div class="lightbox-toolbar"><span id="lightboxCount"></span><button type="button" id="lightboxZoom" class="dialog-close" aria-pressed="false">Zoom</button><button type="button" class="dialog-close" data-close-lightbox>Close <span aria-hidden="true">×</span></button></div>
     <button class="lightbox-step lightbox-prev" type="button" aria-label="Previous image">←</button>
     <figure class="lightbox-figure"><img id="lightboxImage" alt=""><figcaption id="lightboxCaption"></figcaption></figure>
+    <aside class="modest-lightbox-details" id="modestLightboxDetails" hidden aria-live="polite" aria-atomic="true">
+      <span class="section-kicker">MODESTWEAR / DESIGN NOTES</span>
+      <h2 id="modestLightboxTitle"></h2>
+      <p id="modestLightboxDescription"></p>
+      <span class="modest-detail-label">DESIGN VIEWS</span>
+      <div class="modest-detail-thumbnails" id="modestLightboxThumbnails"></div>
+    </aside>
     <button class="lightbox-step lightbox-next" type="button" aria-label="Next image">→</button>
     <p class="lightbox-hint">Select the image to zoom</p>
   </dialog>

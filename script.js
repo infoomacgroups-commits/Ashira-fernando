@@ -23,6 +23,10 @@
   const projectDialog = $("#projectDialog");
   const projectContent = $("#projectContent");
   const lightbox = $("#lightbox");
+  const modestDetails = $("#modestLightboxDetails");
+  const modestTitle = $("#modestLightboxTitle");
+  const modestDescription = $("#modestLightboxDescription");
+  const modestThumbnails = $("#modestLightboxThumbnails");
   let gallery = [];
   let activeIndex = 0;
   let lastTrigger = null;
@@ -80,6 +84,56 @@
     "Pure Xpressions campaign": "Campaign artwork for Pure Xpressions, presented at full view so the poster typography and image remain visible.",
     "other Technical CADs": "Additional technical drawings and product development work.",
     "Fiberglass Brand": "Brand communication developed for a fiberglass business."
+  };
+
+  const modestwearDescriptions = {
+    "Black Velvet Gown": "A full-length velvet evening gown with a crystal-trimmed neckline and scattered embellishment.",
+    "Boat neck dress with ribbon": "A flowing taupe maxi silhouette with a modest boat neckline and waist ribbon.",
+    "Dusty Blue Maxi Dress": "A soft blue maxi dress with a defined waist and relaxed, full-length drape.",
+    "Pant and Dress": "A coordinated light-grey draped dress and wide-leg trouser concept.",
+    "Pleated Green Dress": "A lime-green wrap dress with a defined waist and flowing pleated skirt."
+  };
+
+  const apparelTitleCase = (value) => String(value || "Selected design").replace(/\b\w[\w’'-]*/g, (word) => word[0].toUpperCase() + word.slice(1).toLowerCase());
+  const apparelStyleTitle = (group, style) => {
+    const note = window.APPAREL_STYLE_NOTES?.[groupSlug(`${group} / ${style}`)];
+    return note?.title || apparelTitleCase(style.split(" / ").at(-1));
+  };
+  const apparelImageOrder = (image) => {
+    const label = String(image.label || "").split(" / ").at(-1).toLowerCase();
+    const file = String(image.src || "").toLowerCase();
+    if (label === "image" || /fashion look|fashion portrait|on model|studio portrait|confident chic|neutral tones|lookbook|showcase|model/.test(label)) return 0;
+    if (/beige-cropped-jacket-1\./.test(file)) return 0;
+    if (/\bfront\b/.test(label) || /-front(?:-|\.)/.test(file)) return 1;
+    if (/beige-cropped-jacket-2\./.test(file)) return 2;
+    if (/\bback\b/.test(label) || /-back(?:-|\.)/.test(file)) return 2;
+    if (/beige-cropped-jacket-3\./.test(file) || /\bside\b/.test(label)) return 3;
+    if (/flat lay|catalog|collage|detail|views/.test(label)) return 4;
+    if (/\b\d+(?:\s+png)?\b/.test(label)) return 5;
+    return 3;
+  };
+  const apparelImageCaption = (image) => {
+    const label = String(image.label || "").split(" / ").at(-1).trim();
+    const lower = label.toLowerCase();
+    const file = String(image.src || "").toLowerCase();
+    if (lower === "image" || /fashion look|fashion portrait|on model|studio portrait|confident chic|neutral tones|lookbook|showcase|model/.test(lower)) return "On model";
+    if (/beige-cropped-jacket-1\./.test(file)) return "On model · Front";
+    if (/\bfront\b/.test(lower) || /-front(?:-|\.)/.test(file)) return "Front view";
+    if (/beige-cropped-jacket-2\./.test(file)) return "On model · Back";
+    if (/\bback\b/.test(lower) || /-back(?:-|\.)/.test(file)) return "Back view";
+    if (/beige-cropped-jacket-3\./.test(file)) return "On model · Side";
+    if (/\bside\b/.test(lower)) return "Side view";
+    if (/flat lay/.test(lower)) return "Product view";
+    if (/catalog|collage|detail|views/.test(lower)) return "Design details";
+    if (/\b\d+(?:\s+png)?\b/.test(lower)) return "Alternate view";
+    return "Design view";
+  };
+  const apparelStyleDescription = (group, style, note) => {
+    if (group === "Modest wear") return modestwearDescriptions[style.split(" / ").at(-1)] || "A considered modestwear silhouette with a refined finish and full-length drape.";
+    const details = note?.features;
+    if (!details) return "Design views, material direction and garment details.";
+    const clean = details.replace(/\s+/g, " ").trim();
+    return clean.length > 150 ? `${clean.slice(0, 146).replace(/[\s,;:]+$/, "")}…` : clean;
   };
 
   const groupSlug = (value) => String(value || "work").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -281,7 +335,7 @@
         const masonryRotations = [0];
         const renderTile = (image, localIndex = 0) => {
           const label = image.label || image.src.split("/").pop().replace(/\.[^.]+$/, "");
-          const caption = project === "garment-design" ? label.split(" / ").at(-1) : project === "technical-development"
+          const caption = project === "garment-design" ? apparelImageCaption(image) : project === "technical-development"
             ? technicalProductName(image)
             : (["garment-design", "textile-surface", "visual-communication"].includes(project) ? label.replace(`${group} / `, "") : label);
           const modifiers = [];
@@ -325,9 +379,11 @@
         const tiles = styleSections
           ? styles.map((style) => {
               const styleItems = items.filter((image) => styleKey(image) === style);
+              if (project === "garment-design") styleItems.sort((a, b) => apparelImageOrder(a) - apparelImageOrder(b));
               const note = project === "garment-design" ? window.APPAREL_STYLE_NOTES?.[groupSlug(`${group} / ${style}`)] : null;
-              const title = note?.title || style;
-              return `<section class="gallery-style" data-style="${esc(groupSlug(style))}"${project === "garment-design" ? " data-reveal" : ""}><h4>${esc(title)}</h4>${note ? `<p class="apparel-style-note">${esc(note.features)}</p>` : ""}<div class="gallery-style-grid">${styleItems.map(renderTile).join("")}</div></section>`;
+              const title = project === "garment-design" ? apparelStyleTitle(group, style) : note?.title || style;
+              const styleDescription = project === "garment-design" ? apparelStyleDescription(group, style, note) : note?.features;
+              return `<section class="gallery-style" data-style="${esc(groupSlug(style))}"${project === "garment-design" ? " data-reveal" : ""}><h4>${esc(title)}</h4>${styleDescription ? `<p class="apparel-style-note">${esc(styleDescription)}</p>` : ""}<div class="gallery-style-grid">${styleItems.map(renderTile).join("")}</div></section>`;
             }).join("")
           : items.map(renderTile).join("");
         const description = groupDescriptions[group];
@@ -719,26 +775,26 @@
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     let { width, height } = canvas;
     let pixels = context.getImageData(0, 0, width, height).data;
-    const isWhite = (offset, minimum) => {
+    const isNeutral = (offset, minimum) => {
       const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
       const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
       return pixels[offset + 3] === 255 && low >= minimum && high - low <= 14;
     };
     const neutralBorder = [];
-    let white = 0;
+    let neutralCount = 0;
     for (let step = 0; step < 32; step++) {
         const x = Math.round(step * (width - 1) / 31);
         const y = Math.round(step * (height - 1) / 31);
         for (const index of [x, (height - 1) * width + x, y * width, y * width + width - 1]) {
           const offset = index * 4;
-          if (isWhite(offset, 241)) white++;
-          if (isWhite(offset, 225)) neutralBorder.push(Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]));
+          if (isNeutral(offset, 205)) neutralCount++;
+          if (isNeutral(offset, 205)) neutralBorder.push(Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]));
         }
       }
-    if (!knownWhiteBackdrop && white < 116) return null;
+    if (!knownWhiteBackdrop && neutralCount < 116) return null;
     neutralBorder.sort((a, b) => a - b);
     const median = neutralBorder[Math.floor(neutralBorder.length / 2)] ?? 250;
-    const backgroundFloor = Math.max(225, Math.min(242, median - 12));
+    const backgroundFloor = Math.max(205, Math.min(242, median - 12));
 
     canvas.width = width = image.naturalWidth;
     canvas.height = height = image.naturalHeight;
@@ -750,7 +806,7 @@
     let read = 0;
     let write = 0;
     function visit(index) {
-      if (!isWhite(index * 4, backgroundFloor)) return;
+      if (!isNeutral(index * 4, backgroundFloor)) return;
       pixels[index * 4 + 3] = 0;
       pending[write++] = index;
     }
@@ -786,7 +842,7 @@
   function getApparelCutoutWorker() {
     if (apparelCutoutWorker || apparelCutoutWorkerUnavailable || !window.Worker || !window.createImageBitmap) return apparelCutoutWorker;
     try {
-      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r1", document.baseURI));
+      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r2", document.baseURI));
       apparelCutoutWorker.onmessage = ({ data }) => {
         const job = apparelCutoutJobs.get(data.id);
         if (!job) return;
@@ -850,6 +906,19 @@
     const image = gallery[activeIndex];
     const project = projectDialog.dataset.project;
     lightbox.dataset.project = project;
+    const modestwear = project === "garment-design" && image.group === "Modest wear";
+    lightbox.classList.toggle("lightbox--modest-detail", modestwear);
+    modestDetails.hidden = !modestwear;
+    if (modestwear) {
+      const styleParts = String(image.label || "").split(" / ");
+      const productName = styleParts[1] || "Modestwear design";
+      const productImages = gallery.filter((candidate) => candidate.group === "Modest wear" && candidate.label.split(" / ").slice(0, 2).join(" / ") === styleParts.slice(0, 2).join(" / "));
+      modestTitle.textContent = productName;
+      modestDescription.textContent = modestwearDescriptions[productName] || "A refined modestwear silhouette developed through material, proportion and garment detail.";
+      modestThumbnails.innerHTML = productImages.map((candidate, index) => `<button class="modest-detail-thumb" type="button" style="--thumb-order:${index}" data-modest-image-index="${candidate.index}" aria-current="${candidate.index === activeIndex}"><img src="${esc(optimizedImageSrc(candidate.src))}" alt="${esc(productName)} · ${esc(apparelImageCaption(candidate))}" loading="lazy" decoding="async"><span>${esc(apparelImageCaption(candidate))}</span></button>`).join("");
+    } else {
+      modestThumbnails.replaceChildren();
+    }
     const lightboxSrc = image.group === "Pure Xpressions campaign" && matchMedia(campaignMedia).matches
       ? campaignLandscape
       : image.src;
@@ -874,7 +943,7 @@
       lightboxImage.classList.add("is-changing");
       window.setTimeout(() => lightboxImage.classList.remove("is-changing"), 190);
     });
-    $("#lightboxCaption").textContent = image.displayLabel || image.label;
+    $("#lightboxCaption").textContent = image.displayLabel || (project === "garment-design" ? apparelImageCaption(image) : image.label);
     $("#lightboxCount").textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(gallery.length).padStart(2, "0")}`;
     if (!lightbox.open) {
       try {
@@ -917,6 +986,10 @@
     } else lastTrigger?.focus();
   });
   $("[data-close-lightbox]").addEventListener("click", dismissLightbox);
+  modestThumbnails.addEventListener("click", (event) => {
+    const thumb = event.target.closest("[data-modest-image-index]");
+    if (thumb) showImage(Number(thumb.dataset.modestImageIndex));
+  });
   lightbox.addEventListener("cancel", (event) => { event.preventDefault(); dismissLightbox(); });
   $(".lightbox-prev").addEventListener("click", () => showImage(activeIndex - 1));
   $(".lightbox-next").addEventListener("click", () => showImage(activeIndex + 1));
