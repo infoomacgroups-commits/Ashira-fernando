@@ -15,7 +15,7 @@
   <link rel="preload" as="image" href="assets/optimized/images/hero/ashira-portrait.webp.webp" fetchpriority="high">
   <link rel="preload" as="image" href="assets/optimized/images/geometry-home-card.jpg.webp">
   <link rel="preload" as="image" href="assets/optimized/images/neuromagination/01-concept-board.jpg.webp">
-  <link rel="stylesheet" href="styles.css?v=about-gallery-r12">
+  <link rel="stylesheet" href="styles.css?v=technical-gallery-r13">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
   <script src="catalog.js?v=work-index-r3" defer></script>
   <script src="assets/vendor/framer-motion-dom.js" defer></script>
   <script src="assets/optimized-images.js?v=ashira-images-r1" defer></script>
-  <script src="script.js?v=portfolio-navigation-r5" defer></script>
+  <script src="script.js?v=technical-gallery-r1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -336,6 +336,13 @@
     <div class="lightbox-toolbar"><span id="lightboxCount"></span><button type="button" id="lightboxZoom" class="dialog-close" aria-pressed="false">Zoom</button><button type="button" class="dialog-close" data-close-lightbox>Close <span aria-hidden="true">×</span></button></div>
     <button class="lightbox-step lightbox-prev" type="button" aria-label="Previous image">←</button>
     <figure class="lightbox-figure"><img id="lightboxImage" alt=""><figcaption id="lightboxCaption"></figcaption></figure>
+    <aside class="technical-lightbox-details" id="technicalLightboxDetails" hidden aria-live="polite" aria-atomic="true">
+      <span class="section-kicker">APPAREL CAD / TECHNICAL DETAILS</span>
+      <h2 id="technicalLightboxTitle"></h2>
+      <p id="technicalLightboxDescription"></p>
+      <dl class="technical-lightbox-facts" id="technicalLightboxFacts"></dl>
+      <p class="technical-lightbox-hint">Use Zoom to inspect the full drawing, callouts and specifications.</p>
+    </aside>
     <aside class="modest-lightbox-details" id="modestLightboxDetails" hidden aria-live="polite" aria-atomic="true">
       <span class="section-kicker">MODESTWEAR / DESIGN NOTES</span>
       <h2 id="modestLightboxTitle"></h2>

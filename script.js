@@ -27,6 +27,10 @@
   const modestTitle = $("#modestLightboxTitle");
   const modestDescription = $("#modestLightboxDescription");
   const modestThumbnails = $("#modestLightboxThumbnails");
+  const technicalDetails = $("#technicalLightboxDetails");
+  const technicalTitle = $("#technicalLightboxTitle");
+  const technicalDescription = $("#technicalLightboxDescription");
+  const technicalFacts = $("#technicalLightboxFacts");
   let gallery = [];
   let activeIndex = 0;
   let lastTrigger = null;
@@ -83,7 +87,13 @@
     "Skincare Brand": "A coordinated brand system across packaging, print, campaign and digital applications.",
     "Pure Xpressions campaign": "Campaign artwork for Pure Xpressions, presented at full view so the poster typography and image remain visible.",
     "other Technical CADs": "Additional technical drawings and product development work.",
-    "Fiberglass Brand": "Brand communication developed for a fiberglass business."
+    "Fiberglass Brand": "Brand communication developed for a fiberglass business.",
+    "Denim Design": "Denim CAD sheets presented in their original project sequence.",
+    "Jeans & Pants": "Lower-body garment CADs grouped by product so each set of drawings stays together.",
+    "Tommy Hilfiger · Casualwear": "Tommy Hilfiger casualwear development, arranged by garment and drawing set.",
+    "Tommy Hilfiger · Sportswear": "Tommy Hilfiger sportswear development, with leggings and swimwear kept in separate ordered sets.",
+    "Legging & Vest Tech Pack": "The legging pack followed by the vest pack, with each set kept in page order.",
+    "Cycling Jersey": "Cycling jersey design and technical drawing references."
   };
 
   const modestwearDescriptions = {
@@ -137,28 +147,88 @@
   };
 
   const groupSlug = (value) => String(value || "work").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const technicalProductName = (image) => {
-    const group = String(image.group || "").trim();
-    let parts = String(image.label || "").split("/").map((part) => part.trim()).filter(Boolean);
-    if (parts[0]?.toLowerCase() === group.toLowerCase()) parts.shift();
-    parts = parts.filter((part) => !/^\d+(?:\s+png)?$/i.test(part) && !/^artboard\b/i.test(part) && !/^tommy hilfiger\s+sample work$/i.test(part));
-    if (group === "Tommy Hilfiger") {
-      parts = parts.filter((part) => !/^(casualwear|sportswear)$/i.test(part));
-      return parts.at(-1) || "Tommy Hilfiger Apparel CAD";
+  const technicalSourcePage = (image) => {
+    const source = String(image.src || "").toLowerCase();
+    const label = String(image.label || "").split("/").at(-1).trim();
+    const filePage = source.match(/-(\d+)(?:-\d+)?\.(?:jpe?g|webp)$/i)?.[1];
+    const labelPage = label.match(/\b(\d+)\s*(?:png)?\s*$/i)?.[1];
+    return Number(labelPage || filePage || 0);
+  };
+  const technicalSectionOrder = [
+    "Denim Design", "Jeans & Pants", "Tommy Hilfiger · Casualwear",
+    "Tommy Hilfiger · Sportswear", "Legging & Vest Tech Pack", "Cycling Jersey"
+  ];
+  const normalizeTechnicalGallery = (images) => images.map((image) => {
+    const source = String(image.src || "").toLowerCase();
+    const label = String(image.label || "").toLowerCase().replace(/\s+/g, " ");
+    const originalGroup = String(image.group || "");
+    let section = originalGroup;
+    let product = "";
+    if (originalGroup === "Tommy Hilfiger") {
+      section = /casualwear/.test(source) ? "Tommy Hilfiger · Casualwear" : "Tommy Hilfiger · Sportswear";
+      if (/corset/.test(source) || /corset/.test(label)) product = "Corset Top";
+      else if (/t-shirt/.test(source) || /t shirt/.test(label)) product = "T-Shirt";
+      else if (/legging/.test(source) || /legging/.test(label)) product = "Legging";
+      else if (/swimwear/.test(source) || /swimwear/.test(label)) product = "Swimwear";
+      else product = "Collection Overview";
+    } else if (originalGroup === "Pants") {
+      section = "Jeans & Pants";
+      const clean = label.replace(/^pants\s*\/\s*/, "").replace(/^jeans and pants\s+/, "").replace(/\s+/g, " ").trim();
+      if (/crop wide leg/.test(clean)) product = "Crop Wide-Leg";
+      else if (/mid waist capri/.test(clean)) product = "Mid-Waist Capri Jeans";
+      else if (/new zb shorts/.test(clean)) product = "New ZB Shorts";
+      else if (/new zb wide leg/.test(clean)) product = "New ZB Wide-Leg";
+      else if (/red kick flare/.test(clean)) product = "Red Kick-Flare Pants";
+      else if (/jordyn capri/.test(clean)) product = "Jordyn Capri Jeans";
+      else product = apparelTitleCase(clean) || "Pants CAD";
+    } else if (originalGroup === "Legging and Vest") {
+      section = "Legging & Vest Tech Pack";
+      product = /vest/.test(source) || /vest$/.test(label) ? "Vest" : "Legging";
+    } else if (originalGroup === "Denim Design") {
+      section = "Denim Design";
+      product = "Denim Development Sheets";
+    } else if (originalGroup === "Cycling Jersey") {
+      section = "Cycling Jersey";
+      product = /technical drawing/.test(label) ? "Technical Drawing" : "Jersey Design";
     }
-    if (group === "Legging and Vest") {
-      const garment = /vest$/i.test(parts.at(-1) || "") ? "Vest" : "Legging";
-      return `${garment} Technical Pack`;
-    }
-    if (group === "Pants") {
-      const product = parts.at(-1) || "Pants CAD";
-      return product.replace(/^jeans\s+and\s+pants\s+/i, "").replace(/\s+\d+(?:\s+\d+)?$/g, "").trim() || "Pants CAD";
-    }
-    if (group === "Cycling Jersey") {
-      const text = parts.join(" ").toLowerCase();
-      return text.includes("technical drawing") ? "Cycling Jersey Technical Drawing" : "Cycling Jersey Design";
-    }
-    return parts.at(-1) || (group === "Denim Design" ? "Denim CAD Sheet" : group) || "Apparel CAD";
+    const base = { ...image, sourceGroup: originalGroup, group: section, technicalProduct: product };
+    return base;
+  }).sort((a, b) => {
+    const sectionDelta = technicalSectionOrder.indexOf(a.group) - technicalSectionOrder.indexOf(b.group);
+    if (sectionDelta) return sectionDelta;
+    const productOrder = {
+      "Tommy Hilfiger · Casualwear": ["Collection Overview", "T-Shirt", "Corset Top"],
+      "Tommy Hilfiger · Sportswear": ["Collection Overview", "Legging", "Swimwear"],
+      "Legging & Vest Tech Pack": ["Legging", "Vest"],
+      "Jeans & Pants": ["Crop Wide-Leg", "Mid-Waist Capri Jeans", "New ZB Shorts", "New ZB Wide-Leg", "Red Kick-Flare Pants", "Jordyn Capri Jeans"]
+    }[a.group] || [];
+    const productDelta = productOrder.indexOf(a.technicalProduct) - productOrder.indexOf(b.technicalProduct);
+    if (productDelta) return productDelta;
+    return technicalSourcePage(a) - technicalSourcePage(b) || String(a.src).localeCompare(String(b.src), undefined, { numeric: true, sensitivity: "base" });
+  });
+  const technicalProductName = (image) => image.technicalProduct || (String(image.label || "").split("/").at(-1).trim() || "Apparel CAD Sheet");
+  const technicalImageCaption = (image) => {
+    if (image.technicalProduct === "Collection Overview") return /artboard/i.test(image.label) ? "Development Board" : "Collection Overview";
+    if (image.technicalProduct === "Technical Drawing") return "Technical Drawing";
+    if (image.technicalProduct === "Jersey Design") return "Design View";
+    if (image.src.includes("source-pdf-pages/")) return "Specification Sheet";
+    if (/artboard/i.test(image.label)) return "Development Board";
+    return "Development Sheet";
+  };
+  const technicalImageDetails = (image) => {
+    const group = image.group;
+    const product = technicalProductName(image);
+    const copy = {
+      "Denim Design": "Denim CAD development sheet. Use Zoom to read the garment drawings, construction notes and callouts in the original artwork.",
+      "Jeans & Pants": `${product} development sheet. Review the proportions, technical flats and specification notes at full size.`,
+      "Tommy Hilfiger · Casualwear": `${product} from the Tommy Hilfiger casualwear development set. The full sheet keeps its original drawings and callouts readable.`,
+      "Tommy Hilfiger · Sportswear": `${product} from the Tommy Hilfiger sportswear development set. Open the full sheet to inspect its technical drawings and notes.`,
+      "Legging & Vest Tech Pack": `${product} technical-pack page. The original sheet contains the garment views and development annotations.`,
+      "Cycling Jersey": `${product} reference from the cycling jersey development set. Open the full image to inspect its drawing and details.`
+    };
+    const brand = group.startsWith("Tommy Hilfiger") ? "Tommy Hilfiger" : group;
+    const focus = image.technicalFocus || technicalImageCaption(image);
+    return { title: product, description: copy[group] || "Technical apparel development drawing and notes.", facts: [["Project", brand], ["Garment", product], ["View", focus]] };
   };
 
   featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(optimizedImageSrc(p.cover))}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
@@ -230,10 +300,7 @@
     if (!item) return;
     gallery = (item.images || []).map((image, index) => ({ ...image, index }));
     if (project === "technical-development") {
-      const groupOrder = [...new Set(gallery.map((image) => image.group || "Selected work"))];
-      gallery = groupOrder.flatMap((group) => gallery
-        .filter((image) => (image.group || "Selected work") === group)
-        .sort((a, b) => String(a.label).localeCompare(String(b.label), undefined, { numeric: true, sensitivity: "base" })));
+      gallery = normalizeTechnicalGallery(gallery);
     }
     if (project === "fragaligence") gallery.unshift({ src: "assets/images/fragaligence/fragaligence-reference-cutout-small.png?v=3", label: "Fragaligence visual development reference", group: "Complete layout" });
     if (project === "textile-surface") {
@@ -249,7 +316,10 @@
     }
     gallery.forEach((image, index) => {
       image.index = index;
-      if (project === "technical-development") image.displayLabel = technicalProductName(image);
+      if (project === "technical-development") {
+        image.technicalFocus = technicalImageCaption(image);
+        image.displayLabel = `${technicalProductName(image)} · ${image.technicalFocus}`;
+      }
     });
     const linkHtml = (item.links || []).map((link) => `<a class="text-action" href="${esc(link.href)}" ${link.external ? 'target="_blank" rel="noopener"' : ""} ${link.download ? "download" : ""}>${esc(link.label)} <span aria-hidden="true">${link.download ? "↓" : "↗"}</span></a>`).join("");
     const projectInfo = project === "fragaligence" ? `<section class="project-info-card project-info-card--fraga" aria-label="Project information"><h3>Project information</h3><dl><div><dt>Discipline</dt><dd>Fashion Design</dd></div><div><dt>Designer</dt><dd>Ashira Fernando</dd></div><div><dt>Tools</dt><dd>Adobe Illustrator / Photoshop / InDesign</dd></div><div class="project-info-skills"><dt>Skills</dt><dd><ul><li>Commercial Awareness and Working with Industry</li><li>Communication</li><li>Creative Problem Solving and Agility</li><li>Curiosity and Risk Taking</li><li>Drive and Motivation</li><li>Emotional Intelligence</li></ul></dd></div></dl></section>` : "";
@@ -376,6 +446,20 @@
           const order = ["Jacket appliqué styles", "Wide-leg heart appliqué", "Rinse-wash bootcut appliqués", "Dark and medium-wash heart appliqués"];
           styles.sort((a, b) => order.indexOf(a) - order.indexOf(b));
         }
+        if (project === "technical-development") {
+          const products = [...new Set(items.map((image) => image.technicalProduct || technicalProductName(image)))];
+          const productBlocks = products.map((product) => {
+            const productItems = items.filter((image) => (image.technicalProduct || technicalProductName(image)) === product);
+            const description = product === "Collection Overview"
+              ? "Project boards and direction sheets for this garment group."
+              : product === "Denim Development Sheets"
+                ? "Sequential denim CAD sheets, kept together in their supplied order."
+                : `${product} sheets, grouped and ordered as a single garment development set.`;
+            return `<section class="technical-product-set" data-reveal><header class="technical-product-heading"><h4>${esc(product)}</h4><p>${esc(description)}</p></header><div class="gallery-section-grid technical-sheet-grid">${productItems.map(renderTile).join("")}</div></section>`;
+          }).join("");
+          const description = groupDescriptions[group];
+          return `<section class="gallery-section gallery-section--${slug}"><header class="gallery-section-head" data-reveal><span>${String(groups.indexOf(group) + 1).padStart(2, "0")} / ${String(groups.length).padStart(2, "0")}</span><div><h3>${esc(group)}</h3>${description ? `<p>${esc(description)}</p>` : ""}</div></header><div class="technical-product-list">${productBlocks}</div></section>`;
+        }
         const tiles = styleSections
           ? styles.map((style) => {
               const styleItems = items.filter((image) => styleKey(image) === style);
@@ -387,7 +471,7 @@
             }).join("")
           : items.map(renderTile).join("");
         const description = groupDescriptions[group];
-        const heading = project === "technical-development" && group === "Pants" ? "Jeans and Pants CAD Drawings" : group;
+        const heading = group;
         return `<section class="gallery-section gallery-section--${slug}"><header class="gallery-section-head" data-reveal><span>${String(groups.indexOf(group) + 1).padStart(2, "0")} / ${String(groups.length).padStart(2, "0")}</span><div><h3>${esc(heading)}</h3>${description ? `<p>${esc(description)}</p>` : ""}</div></header>${textile ? '<div class="textile-rail-window">' : ""}<div class="gallery-section-grid ${styleSections ? "gallery-section-grid--styles" : ""}${textile ? " textile-rail" : ""}">${tiles}</div>${textile ? "</div>" : ""}</section>`;
       }).join("");
     }
@@ -906,6 +990,17 @@
     const image = gallery[activeIndex];
     const project = projectDialog.dataset.project;
     lightbox.dataset.project = project;
+    const technical = project === "technical-development";
+    lightbox.classList.toggle("lightbox--technical-detail", technical);
+    technicalDetails.hidden = !technical;
+    if (technical) {
+      const details = technicalImageDetails(image);
+      technicalTitle.textContent = details.title;
+      technicalDescription.textContent = details.description;
+      technicalFacts.innerHTML = details.facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+    } else {
+      technicalFacts.replaceChildren();
+    }
     const modestwear = project === "garment-design" && image.group === "Modest wear";
     lightbox.classList.toggle("lightbox--modest-detail", modestwear);
     modestDetails.hidden = !modestwear;
