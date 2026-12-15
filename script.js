@@ -1052,7 +1052,7 @@
   const siteFooter = $(".site-footer");
   let activePageView = "home";
   const viewScrollPositions = new Map();
-  const homepageViews = new Set(["home", "academic", "professional"]);
+  const homepageViews = new Set(["home", "academic", "professional", "features"]);
   const homeNavSections = [
     ["top", "#top"], ["practice", "#practice"], ["work", "#work"],
     ["research", "#work"], ["about", "#about"], ["contact", "#contact"]
