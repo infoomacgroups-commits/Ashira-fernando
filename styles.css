@@ -4142,7 +4142,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
   width:100%;
   max-width:22ch;
-  gap:24px;
+  gap:32px;
   margin-inline:auto;
   padding:0;
   background:transparent;
@@ -4156,7 +4156,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   padding:4px 0 5px;
   color:#858585;
   font-family:"Cormorant Garamond",Georgia,serif;
-  font-size:clamp(17px,1.7vw,25px);
+  font-size:clamp(22px,1.9vw,27px);
   font-style:italic;
   font-weight:700;
   line-height:1.3;
@@ -4168,38 +4168,66 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   transition:color .2s ease;
 }
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a::after{
-  position:absolute;
-  bottom:3px;
-  left:0;
-  width:28px;
-  height:1px;
-  background:#242424;
-  content:"";
-  opacity:0;
-  transform:scaleX(.55);
-  transform-origin:left center;
-  transition:opacity .2s ease,transform .25s ease;
+  display:none;
 }
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a[aria-current="page"]{
   color:#242424;
   font-weight:700;
 }
-body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a[aria-current="page"]::after{
-  opacity:.72;
-  transform:scaleX(1);
-}
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a:is(:hover,:focus-visible){
-  color:#242424;
+  color:#000;
   transform:none;
 }
 @media(max-width:859px){
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
     max-width:min(100%,620px);
-    gap:16px clamp(16px,4vw,28px);
+    gap:20px clamp(16px,4vw,28px);
   }
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
-    font-size:clamp(15px,3.5vw,18px);
+    font-size:clamp(18px,4vw,21px);
   }
+}
+
+/* Geometry boards retain their natural landscape proportions in a compact grid. */
+.project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-flow:row;
+  align-items:start;
+  gap:clamp(18px,2vw,28px);
+}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile,
+.project-gallery--geometry .gallery-tile--lead,
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(2),
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3),
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(4),
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(5),
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(6),
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(7),
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile--final{
+  grid-column:auto;
+  grid-row:auto;
+}
+.project-gallery--geometry .gallery-section--collection-development .gallery-image,
+.project-gallery--geometry .gallery-tile--lead .gallery-image,
+.project-gallery--geometry .gallery-tile--final .gallery-image{
+  height:auto;
+  min-height:0;
+  aspect-ratio:auto;
+  overflow:hidden;
+  background:transparent;
+}
+.project-gallery--geometry .gallery-section--collection-development .gallery-image img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:auto;
+  object-fit:contain;
+}
+@media(max-width:859px){
+  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+  .project-gallery--geometry .gallery-section--collection-development .gallery-section-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a,
