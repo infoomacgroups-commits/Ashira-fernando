@@ -4142,7 +4142,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
   width:100%;
   max-width:22ch;
-  gap:2px;
+  gap:7px;
   margin-inline:auto;
   padding:0;
   background:transparent;
@@ -4153,13 +4153,13 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
   position:relative;
   width:100%;
-  padding:3px 0 4px;
+  padding:4px 0 5px;
   color:#858585;
   font-family:"Cormorant Garamond",Georgia,serif;
-  font-size:clamp(15px,1.55vw,23px);
+  font-size:clamp(17px,1.7vw,25px);
   font-style:italic;
   font-weight:400;
-  line-height:1.2;
+  line-height:1.25;
   letter-spacing:.018em;
   text-align:left;
   text-decoration:none;
@@ -4197,7 +4197,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
     gap:8px clamp(16px,4vw,28px);
   }
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
-    font-size:clamp(14px,3.2vw,17px);
+    font-size:clamp(15px,3.5vw,18px);
   }
 }
 @media(prefers-reduced-motion:reduce){
