@@ -68,10 +68,10 @@
     "Modest wear": "Collection concepts developed for an affordable-luxury modest fashion label, informed by its audience, identity and seasonal trends.",
     "Streetwear": "Contemporary streetwear concepts developed around client brand direction, trend research and original garment artwork.",
     "Tommy Hilfiger": "Selected apparel CAD and technical development pages prepared for sample review.",
-    "Denim Design": "Denim CAD Drawings.",
-    "Pants": "Pants CAD Drawings.",
-    "Cycling Jersey": "Cycling Jersey CAD Drawings.",
-    "Legging and Vest": "Legging and Vest CAD Drawings.",
+    "Denim Design": "Apparel CAD sheets for denim designs.",
+    "Pants": "Product drawings and technical development for trouser styles.",
+    "Cycling Jersey": "Technical drawings and apparel views for cycling jerseys.",
+    "Legging and Vest": "Technical pack pages for legging and vest styles.",
     "Appliques": "Appliqué artwork, placement and garment views grouped by style so construction and scale remain easy to compare.",
     "Embroidery": "Flat lays, garment views and close details gathered into one embroidery gallery.",
     "Textile Repeat Patterns": "Full-view repeat patterns with the design name visible below each image.",
@@ -83,10 +83,33 @@
   };
 
   const groupSlug = (value) => String(value || "work").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const technicalProductName = (image) => {
+    const group = String(image.group || "").trim();
+    let parts = String(image.label || "").split("/").map((part) => part.trim()).filter(Boolean);
+    if (parts[0]?.toLowerCase() === group.toLowerCase()) parts.shift();
+    parts = parts.filter((part) => !/^\d+(?:\s+png)?$/i.test(part) && !/^artboard\b/i.test(part) && !/^tommy hilfiger\s+sample work$/i.test(part));
+    if (group === "Tommy Hilfiger") {
+      parts = parts.filter((part) => !/^(casualwear|sportswear)$/i.test(part));
+      return parts.at(-1) || "Tommy Hilfiger Apparel CAD";
+    }
+    if (group === "Legging and Vest") {
+      const garment = /vest$/i.test(parts.at(-1) || "") ? "Vest" : "Legging";
+      return `${garment} Technical Pack`;
+    }
+    if (group === "Pants") {
+      const product = parts.at(-1) || "Pants CAD";
+      return product.replace(/^jeans\s+and\s+pants\s+/i, "").replace(/\s+\d+(?:\s+\d+)?$/g, "").trim() || "Pants CAD";
+    }
+    if (group === "Cycling Jersey") {
+      const text = parts.join(" ").toLowerCase();
+      return text.includes("technical drawing") ? "Cycling Jersey Technical Drawing" : "Cycling Jersey Design";
+    }
+    return parts.at(-1) || (group === "Denim Design" ? "Denim CAD Sheet" : group) || "Apparel CAD";
+  };
 
   featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(optimizedImageSrc(p.cover))}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
 
-  const practiceOrder = ["garment-design", "visual-communication", "technical-development", "textile-surface"];
+  const practiceOrder = ["garment-design", "technical-development", "textile-surface", "visual-communication"];
   professional.innerHTML = [...data.professional].sort((a, b) => practiceOrder.indexOf(a.id) - practiceOrder.indexOf(b.id)).map((p, index) => {
     const bucket = media.find((entry) => entry.id === p.id) || media.find((entry) => Array.isArray(entry.items) && entry.items[0]?.src.includes(`/work/${p.id}/`));
     const first = bucket?.items?.[0];
@@ -170,7 +193,10 @@
         images.sort((a, b) => Number(textileModelView(a)) - Number(textileModelView(b)))
       );
     }
-    gallery.forEach((image, index) => { image.index = index; });
+    gallery.forEach((image, index) => {
+      image.index = index;
+      if (project === "technical-development") image.displayLabel = technicalProductName(image);
+    });
     const linkHtml = (item.links || []).map((link) => `<a class="text-action" href="${esc(link.href)}" ${link.external ? 'target="_blank" rel="noopener"' : ""} ${link.download ? "download" : ""}>${esc(link.label)} <span aria-hidden="true">${link.download ? "↓" : "↗"}</span></a>`).join("");
     const projectInfo = project === "fragaligence" ? `<section class="project-info-card project-info-card--fraga" aria-label="Project information"><h3>Project information</h3><dl><div><dt>Discipline</dt><dd>Fashion Design</dd></div><div><dt>Designer</dt><dd>Ashira Fernando</dd></div><div><dt>Tools</dt><dd>Adobe Illustrator / Photoshop / InDesign</dd></div><div class="project-info-skills"><dt>Skills</dt><dd><ul><li>Commercial Awareness and Working with Industry</li><li>Communication</li><li>Creative Problem Solving and Agility</li><li>Curiosity and Risk Taking</li><li>Drive and Motivation</li><li>Emotional Intelligence</li></ul></dd></div></dl></section>` : "";
     const researchNote = project === "fragaligence" ? `<aside class="project-research-note project-research-note--compact"><div><span class="section-kicker">FRAGALIGENCE / THE RESEARCH</span><h3 data-no-letter-motion><span>The science behind</span><span>my designs</span></h3></div><p class="project-research-summary">A collection shaped by Kintsugi and fashion psychology, exploring how emotional imperfection can become expressive design.</p><details class="project-research-details"><summary>Read the full research</summary><p>Fragaligence explores the beauty found within emotional imperfection, drawing from the philosophy of Kintsugi, where brokenness is not concealed, but transformed into something meaningful. This concept is supported by my dissertation, <em>The Nodes of Emotion and Fashion: Psychological Influences of Clothing Choices</em>, which investigates the psychological relationship between what we wear and how we feel. Through research into enclothed cognition, colour, fit, style, self-perception and emotional states, the study examines clothing as both an expression of the self and an influence on our psychological experience. Together, the research and collection investigate a central idea: clothing is not simply worn on the body, it becomes part of how we experience, communicate and perceive ourselves.</p></details><div class="science-actions"><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" download>Download PDF <span aria-hidden="true">↓</span></a></div></aside>` : "";
@@ -255,11 +281,8 @@
         const masonryRotations = [0];
         const renderTile = (image, localIndex = 0) => {
           const label = image.label || image.src.split("/").pop().replace(/\.[^.]+$/, "");
-          const tileSrc = project === "technical-development" && image.src.includes("assets/work/technical-development/") && !image.src.includes("source-pdf-pages/") && image.src.toLowerCase().endsWith(".jpg")
-            ? image.src.replace("assets/work/technical-development/", "assets/work/technical-development/cutouts/").replace(/\.jpg$/i, ".png")
-            : image.src;
           const caption = project === "garment-design" ? label.split(" / ").at(-1) : project === "technical-development"
-            ? ""
+            ? technicalProductName(image)
             : (["garment-design", "textile-surface", "visual-communication"].includes(project) ? label.replace(`${group} / `, "") : label);
           const modifiers = [];
           if (project === "geometry" && image.index === 0) modifiers.push("gallery-tile--lead");
@@ -270,7 +293,7 @@
           if (project === "fragaligence" && group === "Portfolio pages") modifiers.push("gallery-tile--portfolio-page");
           if (project === "technical-development" && image.src.includes("source-pdf-pages/")) modifiers.push("gallery-tile--source-pdf");
           if (project === "garment-design") modifiers.push("apparel-product-tile");
-          const neutralBackdrop = textile || project === "technical-development" || (graphics && group === "other Technical CADs");
+          const neutralBackdrop = textile || (graphics && group === "other Technical CADs");
           const imageClasses = [
             window.APPAREL_WHITE_BACKDROPS?.has(image.src) ? "apparel-white-backdrop" : "",
             neutralBackdrop ? "neutral-backdrop-candidate" : ""
@@ -281,11 +304,12 @@
             ? `--reveal-index:${localIndex % 18};--masonry-rotate:${masonryRotations[localIndex % masonryRotations.length]}deg`
             : `--reveal-index:${image.index % 12}`;
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
-          const photo = `<img${imageClass} src="${esc(optimizedImageSrc(tileSrc))}" alt="${esc(label)}"${aspectAttribute} loading="${loading}" decoding="async"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
+          const photo = `<img${imageClass} src="${esc(optimizedImageSrc(image.src))}" alt="${esc(project === "technical-development" ? caption : label)}"${aspectAttribute} loading="${loading}" decoding="async"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = group === "Pure Xpressions campaign"
             ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
             : photo;
-          const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}" data-reveal style="${inlineStyle}" data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(label)}"><span class="gallery-image">${art}</span>${caption && !graphics ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;
+          const tileLabel = project === "technical-development" ? caption : label;
+          const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}" data-reveal style="${inlineStyle}" data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(tileLabel)}"><span class="gallery-image">${art}</span>${caption && !graphics ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;
           if (!graphics) return tile;
           const parts = label.split(" / ").filter(Boolean);
           const title = parts.at(-1) || group;
@@ -828,13 +852,11 @@
     lightbox.dataset.project = project;
     const lightboxSrc = image.group === "Pure Xpressions campaign" && matchMedia(campaignMedia).matches
       ? campaignLandscape
-      : project === "technical-development" && image.src.includes("assets/work/technical-development/") && !image.src.includes("source-pdf-pages/") && image.src.toLowerCase().endsWith(".jpg")
-      ? image.src.replace("assets/work/technical-development/", "assets/work/technical-development/cutouts/").replace(/\.jpg$/i, ".png")
       : image.src;
     const lightboxImage = $("#lightboxImage");
     setImageZoom(false);
     lightboxImage.classList.remove("is-changing");
-    lightboxImage.alt = image.label;
+    lightboxImage.alt = image.displayLabel || image.label;
     lightboxImage.classList.toggle("lightbox-image--technical", project === "technical-development" && image.src.includes("source-pdf-pages/"));
     const imageSources = [...new Set([optimizedImageSrc(lightboxSrc), lightboxSrc, optimizedImageSrc(image.src), image.src])];
     let imageSourceIndex = 0;
@@ -846,13 +868,13 @@
     lightboxImage.classList.toggle("apparel-white-backdrop", Boolean(window.APPAREL_WHITE_BACKDROPS?.has(image.src)));
     const neutralBackdrop = project === "textile-surface" || (project === "visual-communication" && image.group === "other Technical CADs");
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
-    lightboxImage.onload = project === "garment-design" || project === "technical-development" || neutralBackdrop ? () => prepareApparelImage(lightboxImage) : null;
+    lightboxImage.onload = project === "garment-design" || neutralBackdrop ? () => prepareApparelImage(lightboxImage) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
     requestAnimationFrame(() => {
       lightboxImage.classList.add("is-changing");
       window.setTimeout(() => lightboxImage.classList.remove("is-changing"), 190);
     });
-    $("#lightboxCaption").textContent = image.label;
+    $("#lightboxCaption").textContent = image.displayLabel || image.label;
     $("#lightboxCount").textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(gallery.length).padStart(2, "0")}`;
     if (!lightbox.open) {
       try {
@@ -969,10 +991,10 @@
   ];
   const professionalFilters = [
     ["practice", "All"],
-    ["practice-technical-development", "Apparel CAD and Technical Development"],
+    ["practice-technical-development", "Apparel CAD And Technical Development"],
     ["practice-garment-design", "Apparel Design"],
-    ["practice-visual-communication", "Graphic Design and Visual Communication"],
-    ["practice-textile-surface", "Textile and Surface Design"]
+    ["practice-visual-communication", "Graphic Design And Visual Communication"],
+    ["practice-textile-surface", "Textile And Surface Design"]
   ];
   const researchFilters = [["research", "All"], ...researchCategories.map(({ hash, label }) => [hash, label])];
   const workFilterGroups = [
@@ -1030,15 +1052,17 @@
   const siteFooter = $(".site-footer");
   let activePageView = "home";
   const viewScrollPositions = new Map();
+  const homepageViews = new Set(["home", "academic", "professional"]);
   const homeNavSections = [
-    ["top", "#top"], ["practice", "#practice"], ["work", "#work"],
+    ["top", "#top"], ["work", "#work"], ["practice", "#practice"],
     ["research", "#work"], ["about", "#about"], ["contact", "#contact"]
   ].map(([id, href]) => ({ section: document.getElementById(id), link: navLinks.find((item) => item.getAttribute("href") === href) })).filter(({ section, link }) => section && link);
   let navFrame = 0;
   const viewFromHash = () => filterRoutes.get(location.hash.slice(1)) || hashViews[location.hash.slice(1)] || "home";
   const updateActiveNav = () => {
-    const activeHref = activePageView === "home" ? null : activePageView === "academic" || activePageView === "research" ? "#work" : activePageView === "professional" ? "#practice" : activePageView === "about" ? "#about" : "#contact";
-    const scrolled = activePageView === "home"
+    const showingHomepage = activePageView === "home";
+    const activeHref = showingHomepage ? null : activePageView === "academic" ? "#work" : activePageView === "professional" ? "#practice" : activePageView === "research" ? "#work" : activePageView === "about" ? "#about" : "#contact";
+    const scrolled = showingHomepage
       ? homeNavSections
         .filter(({ section }) => !section.closest("[hidden]") && section.getClientRects().length > 0)
         .filter(({ section }) => section.getBoundingClientRect().top <= window.innerHeight * 0.4)
@@ -1050,17 +1074,29 @@
       else link.removeAttribute("aria-current");
     });
   };
-  function restorePageView(view = "home", { remember = false, restoreScroll = false } = {}) {
+  function restorePageView(view = "home", { remember = false, restoreScroll = false, preserveScroll = false } = {}) {
     if (remember && activePageView !== view) viewScrollPositions.set(activePageView, window.scrollY);
     activePageView = pageViews.has(view) ? view : "home";
+    const showingHomepage = activePageView === "home";
     pageViews.forEach((element, key) => {
-      element.hidden = activePageView === "home" ? key === "research" : key !== activePageView;
+      element.hidden = showingHomepage ? !homepageViews.has(key) : key !== activePageView;
     });
     siteFooter.hidden = false;
     document.body.dataset.pageView = activePageView;
     updateActiveNav();
     updateWorkFilters(location.hash.slice(1));
-    window.scrollTo({ top: restoreScroll ? viewScrollPositions.get(activePageView) || 0 : 0, behavior: "instant" });
+    const section = activePageView === "academic" || activePageView === "professional"
+      ? document.getElementById(viewHashes[activePageView])
+      : null;
+    const sectionTop = section
+      ? section.getBoundingClientRect().top + window.scrollY - document.querySelector(".site-header").offsetHeight - 16
+      : 0;
+    const scrollTop = restoreScroll
+      ? viewScrollPositions.get(activePageView) || 0
+      : preserveScroll
+        ? window.scrollY
+        : sectionTop;
+    window.scrollTo({ top: scrollTop, behavior: "instant" });
     window.initPortfolioReveals?.();
     if (activePageView === "research") requestAnimationFrame(scheduleResearchFocus);
     initWorksSprings();
@@ -1188,12 +1224,12 @@
     const url = `${location.pathname}${location.search}#${hash}`;
     if (replace) history.replaceState(state, "", url);
     else history.pushState(state, "", url);
-    restorePageView(view);
+    restorePageView(view, { preserveScroll: filterChange });
     animateNavigation(view, filterChange);
   }
   const scheduleActiveNav = () => {
     if (navFrame) return;
-    navFrame = requestAnimationFrame(() => { navFrame = 0; if (activePageView === "home") updateActiveNav(); });
+  navFrame = requestAnimationFrame(() => { navFrame = 0; if (activePageView === "home") updateActiveNav(); });
   };
   window.addEventListener("scroll", scheduleActiveNav, { passive: true });
   window.addEventListener("resize", scheduleActiveNav);

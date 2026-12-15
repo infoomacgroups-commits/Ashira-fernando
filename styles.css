@@ -3042,6 +3042,7 @@ body[data-page-view="home"] .page-view:not(.home-view){min-height:0;padding-top:
 .research-back{display:inline-flex;margin:0 0 20px;padding:9px 13px;border:1px solid rgba(128,117,100,.24);border-radius:999px;color:var(--body-text);font-size:12px;text-decoration:none;transition:background .25s ease,color .25s ease}
 .research-back:hover{background:rgba(255,255,255,.7);color:var(--ink)}
 @media(max-width:640px){.page-view:not(.home-view){padding-top:calc(var(--header-height) + 16px)}}
+body:is([data-page-view="academic"],[data-page-view="professional"]) #view-home > .page-view:not(.home-view){min-height:0;padding-top:0}
 
 /* Align Fragaligence copy and tint its glass surfaces to the project canvas. */
 .dialog-project-head--fraga,
@@ -3350,13 +3351,20 @@ body[data-page-view="academic"] #featuredProjects .work-card > p {
   gap: clamp(28px, 8vw, 110px);
 }
 .cv-portrait {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
   aspect-ratio: 4 / 5;
   border: 1px solid var(--line);
   background: color-mix(in srgb, currentColor 4%, transparent);
 }
+.cv-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.about-support-column { display: grid; align-content: start; }
 .cv-availability .availability-dot { display: inline-block; margin-inline-end: 6px; }
 .cv-section { margin-top: clamp(52px, 9vw, 125px); }
 .cv-section h3 { font: 500 clamp(27px, 4.5vw, 50px)/1.08 var(--display); margin: 0 0 26px; }
+.cv-skills-section { margin-top: clamp(16px, 2.5vw, 30px); }
+.cv-skills-section h3 { margin-bottom: 14px; font-size: clamp(24px, 3vw, 36px); }
 .cv-entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cv-entries > article { padding: 22px clamp(12px, 2vw, 30px); border-top: 1px solid var(--line); }
 .cv-entries > article:nth-child(even) { border-inline-start: 1px solid var(--line); }
@@ -3366,6 +3374,9 @@ body[data-page-view="academic"] #featuredProjects .work-card > p {
 .cv-entries ul { margin: 12px 0 0; padding-inline-start: 18px; }
 .cv-date { font-weight: 600; }
 .cv-skills { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 10px 24px; padding-inline-start: 18px; }
+.about-tools-animation { margin-top: clamp(12px, 2vw, 22px); }
+.about-tools-animation .tools-marquee { margin-top: 0; }
+.cv-experience-section { margin-top: clamp(22px, 3vw, 42px); }
 .cv-contact {
   display: flex;
   justify-content: space-between;
@@ -3979,6 +3990,33 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
 @media(max-width:540px){
   .fraga-shoot-section .fraga-section-heading h3{font-size:clamp(26px,8vw,36px)}
   .fraga-shoot-section .fraga-section-heading p{font-size:12px;line-height:1.55}
+}
+
+/* Keep the academic and professional index labels in the site's existing
+   editorial sans, with consistent title case on practice project headings. */
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index .work-filters a{
+  font-family:var(--body),Arial,sans-serif;
+  text-transform:capitalize;
+}
+body[data-page-view="professional"] #professionalProjects .practice-card h3{
+  font-family:var(--display),"Arial Narrow",sans-serif;
+  text-transform:capitalize;
+}
+
+/* Use edge-to-edge landscape covers consistently in the academic indexes. */
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(.work-card-visual,.practice-visual) img{
+  object-fit:cover;
+  background:transparent;
+}
+body[data-page-view="academic"] #researchCategoryCards .work-card-visual{
+  height:auto;
+  aspect-ratio:4/3;
+}
+#researchCategoryCards .work-card-visual img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:transparent;
 }
 
 /* Academic and professional category controls sit on the page's ash paper,
@@ -5336,11 +5374,11 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
   }
 }
 
-/* Give the three academic research cards room for their portrait artwork. */
+/* Match the academic research covers to the landscape academic project cards. */
 .work-index #researchCategoryCards .work-card-visual {
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
 }
 .work-index #researchCategoryCards .work-card-visual img {
-  object-fit: contain;
+  object-fit: cover;
 }
