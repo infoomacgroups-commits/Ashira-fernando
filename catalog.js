@@ -17,7 +17,7 @@
   })));
   const fragaSketches = Array.from({ length: 5 }, (_, index) => ({
     src: `assets/images/fragaligence/sketches/sketch-${String(index + 1).padStart(2, "0")}.png`,
-    label: `Fragaligence sketch ${String(index + 1).padStart(2, "0")}`,
+    label: `Thumbnail sketch ${String(index + 1).padStart(2, "0")}`,
     group: "Sketchbook"
   }));
   const geometrySequence = [

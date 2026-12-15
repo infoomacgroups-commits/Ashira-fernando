@@ -4390,12 +4390,12 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   gap: clamp(18px, 2vw, 28px);
   width: 100%;
   min-width: 0;
-  padding: clamp(22px, 3.2vw, 44px);
+  padding: clamp(10px, 1.4vw, 18px) 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .72);
-  border-radius: 20px;
-  background: #e5e8e8;
-  box-shadow: 0 14px 26px rgba(24, 24, 23, .12);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .fraga-sketch-heading {
   display: flex;
@@ -4441,6 +4441,8 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
 }
 .fraga-sketch-panel.is-native-gallery .fraga-sketch-grid { will-change: auto; }
 .fraga-sketch-grid::-webkit-scrollbar { display: none; }
+.fraga-sketch-panel.is-native-gallery .fraga-sketch-grid { cursor: grab; }
+.fraga-sketch-panel.is-native-gallery .fraga-sketch-grid.is-dragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; user-select: none; }
 .fraga-sketch-tile {
   flex: 0 0 clamp(320px, 24vw, 360px);
   min-width: 0;
@@ -4462,7 +4464,8 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   margin-inline: auto;
   overflow: hidden;
   border: 0;
-  border-radius: 8px;
+  border-radius: 16px;
+  background: #e5e8e8;
   background: #f0ece4;
   box-shadow: 0 8px 18px rgba(40, 37, 31, .13);
 }
@@ -4476,6 +4479,8 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   max-height: none;
   object-fit: contain;
   transform: none;
+  border-radius: inherit;
+  pointer-events: none;
 }
 .fraga-sketch-tile .gallery-caption {
   display: block;
@@ -4559,6 +4564,92 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   .fraga-sketch-tile { flex-basis: min(320px, 100%); }
   .fraga-sketch-tile .gallery-image { width: min(100%, 300px); }
 }
+
+/* The landscape thumbnail sheet uses the full editorial row width. */
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches { grid-column: 1 / -1 !important; }
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image {
+  height: auto;
+  aspect-ratio: 3.4 / 1;
+  border-radius: 18px;
+  background: #e5e8e8;
+}
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image img { object-fit: contain; }
+.project-gallery--fragaligence .fraga-sketch-panel {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Academic artwork frames follow the page's ash surface and keep every sheet visible. */
+.project-gallery--fragaligence .gallery-image,
+.project-gallery--geometry .gallery-image,
+.project-gallery--neuromagination .gallery-image {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e5e8e8;
+}
+.project-gallery--geometry .gallery-image img,
+.project-gallery--neuromagination .gallery-section--concept-and-development .gallery-image img {
+  border-radius: inherit;
+  object-fit: contain !important;
+  mix-blend-mode: multiply;
+}
+.project-gallery--fragaligence .gallery-tile,
+.project-gallery--geometry .gallery-tile,
+.project-gallery--neuromagination .gallery-tile { cursor: pointer; }
+
+/* Neutral academic lightbox: visible controls, pointer zoom and drag-to-pan. */
+dialog.lightbox[data-project="fragaligence"],
+dialog.lightbox[data-project="geometry"],
+dialog.lightbox[data-project="neuromagination"] {
+  background: #e5e8e8;
+  color: #202321;
+}
+dialog.lightbox[data-project="fragaligence"] .lightbox-toolbar,
+dialog.lightbox[data-project="geometry"] .lightbox-toolbar,
+dialog.lightbox[data-project="neuromagination"] .lightbox-toolbar { color: #3d4340; }
+dialog.lightbox[data-project="fragaligence"] .lightbox-toolbar .dialog-close,
+dialog.lightbox[data-project="geometry"] .lightbox-toolbar .dialog-close,
+dialog.lightbox[data-project="neuromagination"] .lightbox-toolbar .dialog-close,
+dialog.lightbox[data-project="fragaligence"] .lightbox-step,
+dialog.lightbox[data-project="geometry"] .lightbox-step,
+dialog.lightbox[data-project="neuromagination"] .lightbox-step {
+  border-color: rgba(45, 51, 48, .28);
+  background: rgba(245, 247, 246, .88);
+  color: #202321;
+}
+dialog.lightbox[data-project="fragaligence"] .lightbox-figure,
+dialog.lightbox[data-project="geometry"] .lightbox-figure,
+dialog.lightbox[data-project="neuromagination"] .lightbox-figure {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e5e8e8;
+}
+dialog.lightbox[data-project="fragaligence"] .lightbox-figure img,
+dialog.lightbox[data-project="geometry"] .lightbox-figure img,
+dialog.lightbox[data-project="neuromagination"] .lightbox-figure img {
+  max-height: 80vh;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  transform: translate(var(--lightbox-pan-x, 0px), var(--lightbox-pan-y, 0px)) scale(var(--lightbox-zoom-scale, 1));
+  transform-origin: center;
+}
+dialog.lightbox[data-project="fragaligence"] .lightbox-figure img.is-zoomed,
+dialog.lightbox[data-project="geometry"] .lightbox-figure img.is-zoomed,
+dialog.lightbox[data-project="neuromagination"] .lightbox-figure img.is-zoomed { cursor: grab; touch-action: none; }
+dialog.lightbox[data-project="fragaligence"] .lightbox-figure img.is-panning,
+dialog.lightbox[data-project="geometry"] .lightbox-figure img.is-panning,
+dialog.lightbox[data-project="neuromagination"] .lightbox-figure img.is-panning { cursor: grabbing; transition: none; }
+dialog.lightbox .lightbox-figure img.lightbox-image--ash-blend { mix-blend-mode: multiply; }
+dialog.lightbox[data-project="fragaligence"] .lightbox-figure figcaption,
+dialog.lightbox[data-project="geometry"] .lightbox-figure figcaption,
+dialog.lightbox[data-project="neuromagination"] .lightbox-figure figcaption { color: #3d4340; }
 @media (prefers-reduced-motion: reduce) {
   .fraga-sketch-arrow { transition: none; }
   .fraga-sketch-grid { scroll-behavior: auto; }

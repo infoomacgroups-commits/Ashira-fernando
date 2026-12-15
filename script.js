@@ -34,6 +34,7 @@
   let gallery = [];
   let activeIndex = 0;
   let lastTrigger = null;
+  let suppressSketchTileClick = false;
   let projectHistoryEntry = false;
   let lightboxHistoryEntry = false;
   let contactAfterProjectClose = false;
@@ -346,7 +347,7 @@
         const board = gallery.find((image) => image.group === "Complete layout");
         const portfolioPages = gallery.filter((image) => image.group === "Portfolio pages");
         const sketchPages = gallery.filter((image) => image.group === "Sketchbook");
-        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / SKETCHBOOK</span><h3 id="fragaSketchTitle" data-no-letter-motion>Fragaligence sketchbook</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Fragaligence</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous sketch page" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Fragaligence sketchbook pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next sketch page" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Sketchbook gallery progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
+        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / THUMBNAILS</span><h3 id="fragaSketchTitle" data-no-letter-motion>Thumbnail Sketchbook</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Thumbnail Sketchbook</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous thumbnail sketch" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Thumbnail sketchbook pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next thumbnail sketch" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Thumbnail sketchbook progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
         const stageNav = storyStages.map(([title], index) => `<button type="button" data-fraga-stage-index="${index}" aria-pressed="${index === 0}"><span>${String(index + 1).padStart(2, "0")}</span>${esc(title)}</button>`).join("");
         const stageMarkers = storyStages.map((_, index) => `<span class="fraga-scroll-marker" data-fraga-marker="${index}" style="--marker-position:${[2, 21, 44, 68, 87, 97][index]}%" aria-hidden="true"></span>`).join("");
         const shootGroups = [...new Set(gallery.filter((image) => image.group?.startsWith("Lookbook / ")).map((image) => image.group))];
@@ -414,6 +415,7 @@
           if (project === "neuromagination" && image.index < 13) modifiers.push("gallery-tile--development");
           if (project === "neuromagination" && image.index >= 13) modifiers.push("gallery-tile--look");
           if (project === "neuromagination" && image.index === 8) modifiers.push("gallery-tile--lineup");
+          if (project === "neuromagination" && /thumbnail sketches/i.test(image.label || "")) modifiers.push("gallery-tile--thumbnail-sketches");
           if (project === "fragaligence" && group === "Portfolio pages") modifiers.push("gallery-tile--portfolio-page");
           if (project === "technical-development" && image.src.includes("source-pdf-pages/")) modifiers.push("gallery-tile--source-pdf");
           if (project === "garment-design") modifiers.push("apparel-product-tile");
@@ -576,20 +578,19 @@
       };
       const maxX = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
       const cardStep = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : cards[0].offsetWidth;
-      const cardX = (index) => Math.min(maxX(), Math.max(0, cards[index].offsetLeft - cards[0].offsetLeft));
       let activeIndex = 0;
       const updateControls = (value = currentX) => {
         currentX = clamp(value, 0, maxX());
         const lastCard = currentX >= maxX() - 1;
         activeIndex = lastCard ? cards.length - 1 : clamp(Math.round(currentX / Math.max(1, cardStep())), 0, cards.length - 1);
-        if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")} — Fragaligence`;
+        if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")} — Thumbnail Sketchbook`;
         if (progressFill) progressFill.style.transform = `scaleX(${maxX() ? currentX / maxX() : 0})`;
         if (progress) progress.setAttribute("aria-valuenow", String(Math.round(maxX() ? currentX / maxX() * 100 : 0)));
         if (previous) previous.disabled = currentX <= 1;
         if (next) next.disabled = currentX >= maxX() - 1;
       };
-      const goTo = (index) => {
-        const destination = cardX(clamp(index, 0, cards.length - 1));
+      const goTo = (destination) => {
+        destination = clamp(destination, 0, maxX());
         if (isNative || !trigger) {
           rail.scrollTo({ left: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
           return;
@@ -600,9 +601,39 @@
           behavior: reducedMotion.matches ? "auto" : "smooth"
         });
       };
-      const onPrevious = () => goTo(activeIndex - 1);
-      const onNext = () => goTo(activeIndex + 1);
+      const onPrevious = () => goTo(currentX - cardStep());
+      const onNext = () => goTo(currentX + cardStep());
       const onNativeScroll = () => updateControls(rail.scrollLeft);
+      let dragStart = null;
+      let dragged = false;
+      const onPointerDown = (event) => {
+        if (event.pointerType !== "mouse" || event.button !== 0 || maxX() <= 0) return;
+        dragStart = { id: event.pointerId, x: event.clientX, scrollLeft: rail.scrollLeft };
+        dragged = false;
+      };
+      const onPointerMove = (event) => {
+        if (!dragStart || event.pointerId !== dragStart.id) return;
+        const delta = event.clientX - dragStart.x;
+        if (!dragged && Math.abs(delta) < 5) return;
+        if (!dragged) {
+          dragged = true;
+          rail.classList.add("is-dragging");
+          rail.setPointerCapture(event.pointerId);
+        }
+        event.preventDefault();
+        rail.scrollLeft = dragStart.scrollLeft - delta;
+      };
+      const onPointerUp = (event) => {
+        if (!dragStart || event.pointerId !== dragStart.id) return;
+        if (dragged) {
+          suppressSketchTileClick = true;
+          rail.classList.remove("is-dragging");
+          if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+          window.setTimeout(() => { suppressSketchTileClick = false; }, 0);
+        }
+        dragStart = null;
+        dragged = false;
+      };
       const onWheel = (event) => {
         // Let ordinary vertical wheel input keep scrolling the project dialog.
         // Only deliberate horizontal gestures, or Shift+wheel, move the rail.
@@ -667,6 +698,10 @@
       previous?.addEventListener("click", onPrevious);
       next?.addEventListener("click", onNext);
       rail.addEventListener("scroll", onNativeScroll, { passive: true });
+      rail.addEventListener("pointerdown", onPointerDown);
+      rail.addEventListener("pointermove", onPointerMove);
+      rail.addEventListener("pointerup", onPointerUp);
+      rail.addEventListener("pointercancel", onPointerUp);
       carousel.addEventListener("wheel", onWheel, { passive: false });
       projectDialog.addEventListener("animationend", onDialogLayoutReady);
       mobile.addEventListener?.("change", onResize);
@@ -682,6 +717,10 @@
         previous?.removeEventListener("click", onPrevious);
         next?.removeEventListener("click", onNext);
         rail.removeEventListener("scroll", onNativeScroll);
+        rail.removeEventListener("pointerdown", onPointerDown);
+        rail.removeEventListener("pointermove", onPointerMove);
+        rail.removeEventListener("pointerup", onPointerUp);
+        rail.removeEventListener("pointercancel", onPointerUp);
         carousel.removeEventListener("wheel", onWheel);
         projectDialog.removeEventListener("animationend", onDialogLayoutReady);
         mobile.removeEventListener?.("change", onResize);
@@ -990,6 +1029,8 @@
     const image = gallery[activeIndex];
     const project = projectDialog.dataset.project;
     lightbox.dataset.project = project;
+    const ashBlendArtwork = project === "geometry" || project === "neuromagination" ||
+      (project === "fragaligence" && !String(image.group || "").startsWith("Lookbook / "));
     const technical = project === "technical-development";
     lightbox.classList.toggle("lightbox--technical-detail", technical);
     technicalDetails.hidden = !technical;
@@ -1021,7 +1062,10 @@
       : image.src;
     const lightboxImage = $("#lightboxImage");
     setImageZoom(false);
-    lightboxImage.classList.remove("is-changing");
+    lightboxImage.classList.remove("is-changing", "is-panning");
+    lightboxImage.classList.toggle("lightbox-image--ash-blend", ashBlendArtwork);
+    lightboxImage.style.setProperty("--lightbox-pan-x", "0px");
+    lightboxImage.style.setProperty("--lightbox-pan-y", "0px");
     lightboxImage.alt = image.displayLabel || image.label;
     lightboxImage.classList.toggle("lightbox-image--technical", project === "technical-development" && image.src.includes("source-pdf-pages/"));
     const imageSources = [...new Set([optimizedImageSrc(lightboxSrc), lightboxSrc, optimizedImageSrc(image.src), image.src])];
@@ -1061,6 +1105,12 @@
   projectContent.addEventListener("click", (event) => {
     const tile = event.target instanceof Element ? event.target.closest("button[data-image-index]") : null;
     if (!tile || !projectContent.contains(tile)) return;
+    if (suppressSketchTileClick && tile.classList.contains("fraga-sketch-tile")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressSketchTileClick = false;
+      return;
+    }
     event.preventDefault();
     showImage(Number(tile.dataset.imageIndex));
   }, true);
@@ -1090,22 +1140,71 @@
   lightbox.addEventListener("cancel", (event) => { event.preventDefault(); dismissLightbox(); });
   $(".lightbox-prev").addEventListener("click", () => showImage(activeIndex - 1));
   $(".lightbox-next").addEventListener("click", () => showImage(activeIndex + 1));
-  function setImageZoom(zoomed) {
+  let lightboxZoomScale = 1;
+  let lightboxPan = { x: 0, y: 0 };
+  let lightboxPanStart = null;
+  let suppressImageClick = false;
+  function applyImageZoom(scale) {
     const image = $("#lightboxImage");
     const control = $("#lightboxZoom");
-    if (zoomed) {
-      const width = Math.max(image.clientWidth * 1.5, Math.min(1800, image.naturalWidth));
-      image.style.setProperty("--lightbox-zoom-width", `${width}px`);
-    }
-    image.classList.toggle("is-zoomed", zoomed);
-    control.setAttribute("aria-pressed", String(zoomed));
-    image.parentElement.scrollTo(0, 0);
+    lightboxZoomScale = Math.max(1, Math.min(4, scale));
+    if (lightboxZoomScale === 1) lightboxPan = { x: 0, y: 0 };
+    image.style.setProperty("--lightbox-zoom-scale", String(lightboxZoomScale));
+    image.style.setProperty("--lightbox-pan-x", `${lightboxPan.x}px`);
+    image.style.setProperty("--lightbox-pan-y", `${lightboxPan.y}px`);
+    image.classList.toggle("is-zoomed", lightboxZoomScale > 1);
+    control.setAttribute("aria-pressed", String(lightboxZoomScale > 1));
+    control.textContent = lightboxZoomScale > 1 ? `Zoom ${Math.round(lightboxZoomScale * 100)}%` : "Zoom";
+  }
+  function setImageZoom(zoomed) {
+    applyImageZoom(zoomed ? 2 : 1);
   }
   function toggleImageZoom() {
     setImageZoom(!$("#lightboxImage").classList.contains("is-zoomed"));
   }
+  const lightboxImage = $("#lightboxImage");
+  lightboxImage.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    applyImageZoom(lightboxZoomScale * Math.exp(-event.deltaY * 0.002));
+  }, { passive: false });
+  lightboxImage.addEventListener("pointerdown", (event) => {
+    if (lightboxZoomScale <= 1 || event.button !== 0) return;
+    lightboxPanStart = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, panX: lightboxPan.x, panY: lightboxPan.y };
+    lightboxImage.setPointerCapture(event.pointerId);
+  });
+  lightboxImage.addEventListener("pointermove", (event) => {
+    if (!lightboxPanStart || event.pointerId !== lightboxPanStart.pointerId) return;
+    const dx = event.clientX - lightboxPanStart.x;
+    const dy = event.clientY - lightboxPanStart.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) lightboxImage.classList.add("is-panning");
+    if (!lightboxImage.classList.contains("is-panning")) return;
+    event.preventDefault();
+    const scale = lightboxZoomScale;
+    const frame = lightboxImage.parentElement.getBoundingClientRect();
+    const maxX = Math.max(0, (lightboxImage.clientWidth * scale - frame.width) / 2);
+    const maxY = Math.max(0, (lightboxImage.clientHeight * scale - frame.height) / 2);
+    lightboxPan.x = Math.max(-maxX, Math.min(maxX, lightboxPanStart.panX + dx));
+    lightboxPan.y = Math.max(-maxY, Math.min(maxY, lightboxPanStart.panY + dy));
+    lightboxImage.style.setProperty("--lightbox-pan-x", `${lightboxPan.x}px`);
+    lightboxImage.style.setProperty("--lightbox-pan-y", `${lightboxPan.y}px`);
+  });
+  const endLightboxPan = (event) => {
+    if (!lightboxPanStart || event.pointerId !== lightboxPanStart.pointerId) return;
+    if (lightboxImage.classList.contains("is-panning")) {
+      suppressImageClick = true;
+      window.setTimeout(() => { suppressImageClick = false; }, 0);
+    }
+    lightboxPanStart = null;
+    lightboxImage.classList.remove("is-panning");
+    if (lightboxImage.hasPointerCapture(event.pointerId)) lightboxImage.releasePointerCapture(event.pointerId);
+  };
+  lightboxImage.addEventListener("pointerup", endLightboxPan);
+  lightboxImage.addEventListener("pointercancel", endLightboxPan);
   $("#lightboxZoom").addEventListener("click", toggleImageZoom);
-  $("#lightboxImage").addEventListener("click", toggleImageZoom);
+  lightboxImage.addEventListener("click", (event) => {
+    if (suppressImageClick) { event.preventDefault(); suppressImageClick = false; return; }
+    toggleImageZoom();
+  });
   let lightboxTouchX = null;
   lightbox.addEventListener("touchstart", (event) => { lightboxTouchX = event.touches[0]?.clientX ?? null; }, { passive: true });
   lightbox.addEventListener("touchend", (event) => {
