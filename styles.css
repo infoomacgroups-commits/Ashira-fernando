@@ -583,11 +583,13 @@ img {
 }
 .fraga-editorial-art .gallery-tile:first-child .gallery-image img{mix-blend-mode:multiply}
 .work-card--reference-cover .work-card-visual img{
-  object-fit:contain;
+  object-fit:cover;
+  object-position:center;
+  transform:scale(1.18);
   background:#f4f2ee;
 }
 .work-card--reference-cover:hover .work-card-visual img,
-.work-card--reference-cover:focus-visible .work-card-visual img{transform:none}
+.work-card--reference-cover:focus-visible .work-card-visual img{transform:scale(1.18)}
 .reveal-ready [data-reveal].is-visible.work-card--reference-cover .work-card-visual img{animation:image-reveal-contained .85s var(--ease) both}
 @keyframes image-reveal-contained{from{opacity:.72;filter:blur(5px)}to{opacity:1;filter:none}}
 
@@ -5493,4 +5495,24 @@ body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cu
 }
 .work-index #researchCategoryCards .work-card-visual img {
   object-fit: cover;
+}
+
+/* Keep Homepage supporting copy crisp and sans serif without changing its
+   editorial display headings or the established card proportions. */
+body[data-page-view="home"] :is(
+  .hero-summary,
+  .hero-specialty,
+  .hero-services li,
+  .quick-fact small,
+  .section-heading > p,
+  .work-card-meta,
+  .work-card p,
+  .practice-card p,
+  .lookbook-description
+) {
+  font-family:var(--body),Arial,sans-serif;
+}
+body[data-page-view="home"] #featuredProjects .work-card--reference-cover:hover .work-card-visual img,
+body[data-page-view="home"] #featuredProjects .work-card--reference-cover:focus-visible .work-card-visual img {
+  transform:scale(1.18);
 }

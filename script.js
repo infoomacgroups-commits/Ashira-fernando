@@ -1054,7 +1054,7 @@
   const viewScrollPositions = new Map();
   const homepageViews = new Set(["home", "academic", "professional"]);
   const homeNavSections = [
-    ["top", "#top"], ["work", "#work"], ["practice", "#practice"],
+    ["top", "#top"], ["practice", "#practice"], ["work", "#work"],
     ["research", "#work"], ["about", "#about"], ["contact", "#contact"]
   ].map(([id, href]) => ({ section: document.getElementById(id), link: navLinks.find((item) => item.getAttribute("href") === href) })).filter(({ section, link }) => section && link);
   let navFrame = 0;
