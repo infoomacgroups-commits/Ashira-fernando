@@ -4138,6 +4138,73 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
   .work-card p,.practice-card p{font-size:clamp(14px,.95vw,20px)}
 }
 
+/* Fashion editorial category links, scoped to the Academic and Professional views. */
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
+  width:100%;
+  max-width:22ch;
+  gap:8px;
+  margin-inline:auto;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
+  position:relative;
+  width:100%;
+  padding:8px 0 9px;
+  color:#858585;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(16px,1.15vw,18px);
+  font-style:italic;
+  font-weight:400;
+  line-height:1.25;
+  letter-spacing:.018em;
+  text-align:left;
+  text-decoration:none;
+  text-transform:none;
+  transition:color .2s ease;
+}
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a::after{
+  position:absolute;
+  bottom:3px;
+  left:0;
+  width:28px;
+  height:1px;
+  background:#242424;
+  content:"";
+  opacity:0;
+  transform:scaleX(.55);
+  transform-origin:left center;
+  transition:opacity .2s ease,transform .25s ease;
+}
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a[aria-current="page"]{
+  color:#242424;
+  font-weight:400;
+}
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a[aria-current="page"]::after{
+  opacity:.72;
+  transform:scaleX(1);
+}
+body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a:is(:hover,:focus-visible){
+  color:#242424;
+  transform:none;
+}
+@media(max-width:859px){
+  body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
+    max-width:min(100%,620px);
+    gap:8px clamp(16px,4vw,28px);
+  }
+  body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
+    font-size:clamp(16px,4.2vw,18px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a,
+  body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a::after{transition:none}
+}
+
 /* Fragaligence sketchbook carousel; all selectors stay inside this section. */
 .project-gallery--fragaligence .fraga-sketch-panel {
   position: relative;
