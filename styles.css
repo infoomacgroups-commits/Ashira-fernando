@@ -3406,7 +3406,7 @@ body[data-page-view="academic"] #featuredProjects .work-card > p {
 .project-gallery--garment-design .gallery-section-grid--styles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: clamp(20px, 3vw, 40px);
 }
 .project-gallery--garment-design .gallery-style {
   min-width: 0;
@@ -3417,28 +3417,25 @@ body[data-page-view="academic"] #featuredProjects .work-card > p {
 .project-gallery--garment-design .gallery-style h4 { margin: 0 0 5px; }
 .apparel-style-note { margin: 0 0 10px; font-size: 12px; line-height: 1.5; }
 .project-gallery--garment-design .gallery-style-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 240px));
+  gap: 16px 14px;
 }
+.project-gallery--garment-design .apparel-product-tile { content-visibility: visible; }
 .project-gallery--garment-design .apparel-product-tile .gallery-image {
   height: auto;
   aspect-ratio: 4 / 5;
-  background: transparent;
-  isolation: auto;
+  padding: clamp(5px, 1vw, 12px);
+  background: #d3d8d7;
 }
 .project-gallery--garment-design .apparel-product-tile .gallery-image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.project-gallery--garment-design .apparel-product-tile .gallery-caption { font-size: 10px; }
-.project-gallery--garment-design .apparel-product-tile .gallery-image,
-.project-gallery--garment-design .apparel-product-tile .gallery-image img { border-radius: 12px; }
-.project-gallery--garment-design .gallery-style-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.project-gallery--garment-design .apparel-product-tile .gallery-image { border-radius: 12px; }
 .project-gallery--garment-design .gallery-style h4 { font-size: clamp(17px, 1.7vw, 22px); }
 .project-gallery--garment-design .apparel-style-note { max-width: 70ch; font-size: 13px; line-height: 1.55; }
 .project-gallery--garment-design .apparel-product-tile .gallery-caption { min-height: 1.4em; margin-top: 7px; font-size: 11px; text-align: center; }
-.apparel-white-backdrop { mix-blend-mode: multiply; }
 dialog.lightbox[data-project="garment-design"][open] { background: #e5e8e8; color: #232321; }
 .lightbox[data-project="garment-design"] :is(.lightbox-toolbar, .lightbox-hint, figcaption) { color: #4a4a45; }
 .lightbox[data-project="garment-design"] :is(.lightbox-step, .dialog-close) {
@@ -3446,9 +3443,9 @@ dialog.lightbox[data-project="garment-design"][open] { background: #e5e8e8; colo
   background: #e5e8e8;
   color: #232321;
 }
-@media (max-width: 700px) {
+@media (max-width: 820px) {
   .project-gallery--garment-design .gallery-section-grid--styles { grid-template-columns: minmax(0, 1fr); }
-  .project-gallery--garment-design .gallery-style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .project-gallery--garment-design .gallery-style-grid { gap: 12px 10px; }
 }
 
 /* About page: clearer reading size, compact single-column skills and tools. */
@@ -3495,8 +3492,8 @@ dialog.lightbox[data-project="garment-design"][open] { background: #e5e8e8; colo
   .about-tools-animation { margin-top: 12px; }
 }
 
-/* Modestwear lightbox: large garment view with a moving editorial detail rail. */
-dialog.lightbox--modest-detail[open] {
+/* Apparel lightbox with product details and related views. */
+dialog.lightbox--apparel-detail[open] {
   grid-template-columns: minmax(0, 1.12fr) minmax(280px, .78fr);
   grid-template-rows: minmax(0, 1fr);
   align-items: center;
@@ -3507,18 +3504,43 @@ dialog.lightbox--modest-detail[open] {
   background: #e5e8e8;
   color: #232321;
 }
-dialog.lightbox--modest-detail .lightbox-figure {
+dialog.lightbox--apparel-detail .lightbox-figure {
   grid-column: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
   width: 100%;
   height: min(78dvh, 850px);
   padding: 20px;
+  overflow: hidden;
   border: 1px solid rgba(89, 95, 94, .15);
   border-radius: 18px;
-  background: rgba(255,255,255,.38);
+  background: #d3d8d7;
 }
-dialog.lightbox--modest-detail .lightbox-figure img { max-height: calc(100% - 42px); }
-dialog.lightbox--modest-detail .lightbox-figure figcaption { color: #525755; font-size: 12px; }
-.modest-lightbox-details {
+dialog.lightbox--apparel-detail .lightbox-figure:has(img.is-zoomed) {
+  place-items: center;
+  align-content: stretch;
+}
+dialog.lightbox--apparel-detail .lightbox-figure img,
+dialog.lightbox--apparel-detail .lightbox-figure img.is-zoomed {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  transform: translate(var(--lightbox-pan-x, 0px), var(--lightbox-pan-y, 0px)) scale(var(--lightbox-zoom-scale, 1));
+}
+dialog.lightbox--apparel-detail .lightbox-figure img.is-zoomed { cursor: grab; touch-action: none; }
+dialog.lightbox--apparel-detail .lightbox-figure img.is-panning { cursor: grabbing; transition: none; }
+dialog.lightbox--apparel-detail .lightbox-figure figcaption {
+  position: relative;
+  padding: 3px 9px;
+  border-radius: 5px;
+  background: #d3d8d7;
+  color: #404644;
+  font-size: 12px;
+}
+dialog.lightbox--apparel-detail .lightbox-hint { display: none; }
+.apparel-lightbox-details {
   grid-column: 2;
   align-self: center;
   max-width: 460px;
@@ -3528,14 +3550,14 @@ dialog.lightbox--modest-detail .lightbox-figure figcaption { color: #525755; fon
   background: rgba(255,255,255,.48);
   box-shadow: 0 18px 54px rgba(38,43,42,.08);
   backdrop-filter: blur(20px) saturate(120%);
-  animation: modest-details-enter .6s var(--ease) both;
+  animation: apparel-details-enter .6s var(--ease) both;
 }
-.modest-lightbox-details[hidden] { display: none !important; }
-.modest-lightbox-details h2 { margin: 10px 0; font: 500 clamp(25px, 3vw, 38px)/1.05 var(--display); }
-.modest-lightbox-details > p { margin: 0 0 22px; color: #575c5b; font: 400 15px/1.65 var(--body); }
-.modest-detail-label { display: block; margin-bottom: 10px; color: var(--muted-text); font: 500 10px/1.3 var(--display); letter-spacing: .14em; }
-.modest-detail-thumbnails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-.modest-detail-thumb {
+.apparel-lightbox-details[hidden] { display: none !important; }
+.apparel-lightbox-details h2 { margin: 10px 0; font: 500 clamp(25px, 3vw, 38px)/1.05 var(--display); }
+.apparel-lightbox-details > p { margin: 0 0 22px; color: #575c5b; font: 400 15px/1.65 var(--body); }
+.apparel-detail-label { display: block; margin-bottom: 10px; color: var(--muted-text); font: 500 10px/1.3 var(--display); letter-spacing: .14em; }
+.apparel-detail-thumbnails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.apparel-detail-thumb {
   min-width: 0;
   padding: 5px;
   border: 1px solid rgba(89,95,94,.16);
@@ -3543,29 +3565,29 @@ dialog.lightbox--modest-detail .lightbox-figure figcaption { color: #525755; fon
   background: rgba(255,255,255,.62);
   color: #303332;
   text-align: left;
-  animation: modest-thumb-drop .54s var(--ease) both;
+  animation: apparel-thumb-drop .54s var(--ease) both;
   animation-delay: calc(var(--thumb-order, 0) * 70ms);
 }
-.modest-detail-thumb[aria-current="true"] { border-color: #626b69; background: rgba(255,255,255,.92); }
-.modest-detail-thumb img { display: block; width: 100%; aspect-ratio: 4/5; border-radius: 8px; object-fit: contain; background: #e5e8e8; }
-.modest-detail-thumb span { display: block; margin: 5px 1px 1px; font: 500 10px/1.3 var(--display); }
-@keyframes modest-details-enter { from { opacity: 0; transform: translate3d(0,-18px,0); } to { opacity: 1; transform: none; } }
-@keyframes modest-thumb-drop { from { opacity: 0; transform: translate3d(0,-12px,0); } to { opacity: 1; transform: none; } }
+.apparel-detail-thumb[aria-current="true"] { border-color: #626b69; background: rgba(255,255,255,.92); }
+.apparel-detail-thumb img { display: block; width: 100%; aspect-ratio: 4/5; border-radius: 8px; object-fit: contain; background: #d3d8d7; }
+.apparel-detail-thumb span { display: block; margin: 5px 1px 1px; font: 500 10px/1.3 var(--display); }
+@keyframes apparel-details-enter { from { opacity: 0; transform: translate3d(0,-18px,0); } to { opacity: 1; transform: none; } }
+@keyframes apparel-thumb-drop { from { opacity: 0; transform: translate3d(0,-12px,0); } to { opacity: 1; transform: none; } }
 @media (max-width: 680px) {
-  dialog.lightbox--modest-detail[open] {
+  dialog.lightbox--apparel-detail[open] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(40dvh, 52dvh) auto;
     gap: 14px;
     padding: 72px 48px 58px;
   }
-  dialog.lightbox--modest-detail .lightbox-figure { grid-column: 1; width: 100%; height: 100%; min-height: 0; padding: 10px; }
-  .modest-lightbox-details { grid-column: 1; width: 100%; max-width: none; padding: 16px; }
-  .modest-lightbox-details > p { margin-bottom: 14px; font-size: 14px; }
-  .modest-detail-thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  dialog.lightbox--modest-detail .lightbox-step { top: 33%; width: 34px; height: 48px; }
+  dialog.lightbox--apparel-detail .lightbox-figure { grid-column: 1; width: 100%; height: 100%; min-height: 0; padding: 10px; }
+  .apparel-lightbox-details { grid-column: 1; width: 100%; max-width: none; padding: 16px; }
+  .apparel-lightbox-details > p { margin-bottom: 14px; font-size: 14px; }
+  .apparel-detail-thumbnails { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  dialog.lightbox--apparel-detail .lightbox-step { top: 33%; width: 34px; height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .modest-lightbox-details, .modest-detail-thumb { animation: none !important; }
+  .apparel-lightbox-details, .apparel-detail-thumb { animation: none !important; }
 }
 .project-gallery--technical-development .gallery-section--tommy-hilfiger .gallery-section-grid {
   display: grid;
@@ -3614,40 +3636,6 @@ dialog.lightbox--modest-detail .lightbox-figure figcaption { color: #525755; fon
   max-width: none;
   left: -17.24%;
   top: -7.33%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .project-gallery--garment-design .gallery-style.is-visible > h4 {
-    animation: apparel-text-arrive .5s var(--ease) both;
-  }
-  .project-gallery--garment-design .gallery-style.is-visible > .apparel-style-note {
-    animation: apparel-text-arrive .5s .07s var(--ease) both;
-  }
-  .project-gallery--garment-design .apparel-product-tile.is-visible .gallery-image {
-    animation: apparel-image-arrive .55s var(--ease) both;
-    animation-delay: calc(mod(var(--reveal-index, 0), 4) * 35ms);
-  }
-  .lightbox[data-project="garment-design"][open] .lightbox-figure {
-    animation: apparel-image-arrive .32s var(--ease) both;
-  }
-  .lightbox[data-project="garment-design"][open] .lightbox-figure img.is-changing {
-    opacity: 1;
-    transform: none;
-    animation: apparel-text-arrive .2s var(--ease) both;
-  }
-}
-@keyframes apparel-text-arrive {
-  from { opacity: 0; translate: 0 7px; }
-  to { opacity: 1; translate: 0 0; }
-}
-@keyframes apparel-image-arrive {
-  from { opacity: .35; scale: .97; translate: 0 9px; }
-  to { opacity: 1; scale: 1; translate: 0 0; }
-}
-
-
-.project-gallery--garment-design [data-style="round-neck-t-shirt"] .gallery-style-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* Each graphic artwork enters the same sticky position in its project group. */

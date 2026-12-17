@@ -13,16 +13,16 @@
   <link rel="preload" href="assets/fonts/Oswald-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/fonts/MyriadPro-Regular.otf" as="font" type="font/otf" crossorigin>
   <link rel="preload" as="image" href="assets/optimized/images/hero/ashira-portrait.webp.webp" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=portfolio-audit-r1">
+  <link rel="stylesheet" href="styles.css?v=apparel-gallery-r1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,700&display=swap" rel="stylesheet">
   <script src="hero-motion.js?v=ashira-hero-r7" defer></script>
-  <script src="work-media.js?v=textile-aspect-r1" defer></script>
+  <script src="work-media.js?v=apparel-gallery-r1" defer></script>
   <script src="catalog.js?v=work-index-r4" defer></script>
   <script src="assets/vendor/framer-motion-dom.js" defer></script>
   <script src="assets/optimized-images.js?v=ashira-images-r1" defer></script>
-  <script src="script.js?v=portfolio-audit-r1" defer></script>
+  <script src="script.js?v=apparel-gallery-r1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -339,12 +339,11 @@
       <dl class="technical-lightbox-facts" id="technicalLightboxFacts"></dl>
       <p class="technical-lightbox-hint">Use Zoom to inspect the full drawing, callouts and specifications.</p>
     </aside>
-    <aside class="modest-lightbox-details" id="modestLightboxDetails" hidden aria-live="polite" aria-atomic="true">
-      <span class="section-kicker">MODESTWEAR / DESIGN NOTES</span>
-      <h2 id="modestLightboxTitle"></h2>
-      <p id="modestLightboxDescription"></p>
-      <span class="modest-detail-label">DESIGN VIEWS</span>
-      <div class="modest-detail-thumbnails" id="modestLightboxThumbnails"></div>
+    <aside class="apparel-lightbox-details" id="apparelLightboxDetails" aria-labelledby="apparelLightboxTitle" hidden>
+      <h2 id="apparelLightboxTitle"></h2>
+      <p id="apparelLightboxDescription"></p>
+      <span class="apparel-detail-label">DESIGN VIEWS</span>
+      <div class="apparel-detail-thumbnails" id="apparelLightboxThumbnails"></div>
     </aside>
     <button class="lightbox-step lightbox-next" type="button" aria-label="Next image">→</button>
     <p class="lightbox-hint">Select the image to zoom</p>
