@@ -50,19 +50,29 @@
 
   // Keep the location clock tied to the requested local time zone, independent
   // of the visitor's device time zone.
-  const clocks = [...document.querySelectorAll("[data-local-clock]")];
+  const clocks = [...document.querySelectorAll("[data-local-clock]")].map((clock) => {
+    const timeZone = clock.dataset.timezone || "Asia/Colombo";
+    return { clock, formatter: new Intl.DateTimeFormat("en-GB", {
+      timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }) };
+  });
   if (clocks.length) {
     const updateClocks = () => {
       const now = new Date();
-      clocks.forEach((clock) => {
-        const timezone = clock.dataset.timezone || "Asia/Colombo";
-        const formatter = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+      clocks.forEach(({ clock, formatter }) => {
         clock.dateTime = now.toISOString();
         clock.textContent = formatter.format(now);
       });
     };
-    updateClocks();
-    window.setInterval(updateClocks, 1000);
+    let timer;
+    const syncClocks = () => {
+      window.clearInterval(timer);
+      if (document.hidden) return;
+      updateClocks();
+      timer = window.setInterval(updateClocks, 1000);
+    };
+    syncClocks();
+    document.addEventListener("visibilitychange", syncClocks);
   }
 
   // One site-wide cursor: it follows the pointer everywhere and expands only

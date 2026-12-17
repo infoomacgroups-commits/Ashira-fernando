@@ -247,7 +247,7 @@
     const selectedCover = practiceCovers[p.id];
     const cover = selectedCover?.src || p.cover || first?.src || "assets/ashira-mark.svg";
     const coverAlt = selectedCover?.alt || p.coverAlt;
-    const visual = `<span class="practice-visual"><img src="${esc(optimizedImageSrc(cover))}" alt="${esc(coverAlt)}" loading="${index < 2 ? "eager" : "lazy"}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ""}><span class="card-open" aria-hidden="true">↗</span></span>`;
+    const visual = `<span class="practice-visual"><img src="${esc(optimizedImageSrc(cover))}" alt="${esc(coverAlt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span>`;
     return `<button class="practice-card ${p.id === "visual-communication" ? "practice-card--visual-communication" : ""} ${p.id === "technical-development" ? "practice-card--technical-development" : ""}" type="button" data-professional="${esc(p.id)}" data-reveal style="--reveal-index:${index}">${visual}<h3>${esc(p.title)}</h3><p>${esc(p.cardDescription || p.description)}</p></button>`;
   }).join("");
 
@@ -287,11 +287,10 @@
     researchCurrentTitle.classList.add("is-changing");
   };
   const scheduleResearchFocus = () => {
-    if (!researchFrame) researchFrame = requestAnimationFrame(updateResearchFocus);
+    if (activePageView === "research" && !researchFrame) researchFrame = requestAnimationFrame(updateResearchFocus);
   };
   window.addEventListener("scroll", scheduleResearchFocus, { passive: true });
   window.addEventListener("resize", scheduleResearchFocus, { passive: true });
-  scheduleResearchFocus();
   window.initPortfolioReveals?.();
 
   function openProject(project, trigger, fromHistory = false) {
@@ -557,25 +556,9 @@
       const progressFill = panel?.querySelector("[data-fraga-sketch-progress]");
       if (!panel || !rail || !carousel || !windowBox || !cards.length) return;
 
-      const mobile = matchMedia("(max-width: 768px)");
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-      const gsap = window.gsap;
-      const ScrollTrigger = window.ScrollTrigger;
-      let context = null;
-      let trigger = null;
-      let refreshFrame = 0;
       let currentX = 0;
-      const onDialogLayoutReady = (event) => {
-        if (event.target !== projectDialog.querySelector(".dialog-frame") || event.animationName !== "dialog-rise") return;
-        if (!isNative && ScrollTrigger) ScrollTrigger.refresh();
-      };
-      let isNative = mobile.matches || !gsap || !ScrollTrigger;
-      let resizeObserver = null;
       const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-      const paddingX = () => {
-        const style = getComputedStyle(carousel);
-        return parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-      };
       const maxX = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
       const cardStep = () => cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : cards[0].offsetWidth;
       let activeIndex = 0;
@@ -590,14 +573,8 @@
         if (next) next.disabled = currentX >= maxX() - 1;
       };
       const goTo = (destination) => {
-        destination = clamp(destination, 0, maxX());
-        if (isNative || !trigger) {
-          rail.scrollTo({ left: destination, behavior: reducedMotion.matches ? "auto" : "smooth" });
-          return;
-        }
-        const range = trigger.end - trigger.start;
-        projectDialog.scrollTo({
-          top: trigger.start + (maxX() ? destination / maxX() : 0) * range,
+        rail.scrollTo({
+          left: clamp(destination, 0, maxX()),
           behavior: reducedMotion.matches ? "auto" : "smooth"
         });
       };
@@ -647,54 +624,6 @@
           rail.scrollLeft = destination;
         }
       };
-      const cleanScrollTrigger = () => {
-        context?.revert();
-        context = null;
-        trigger = null;
-      };
-      const setupMotion = () => {
-        cleanScrollTrigger();
-        // Native horizontal scrolling avoids pin jitter inside the modal's
-        // independent scroll container and works consistently on every device.
-        isNative = true;
-        panel.classList.toggle("is-native-gallery", isNative);
-        rail.scrollLeft = 0;
-        if (gsap) gsap.set(rail, { clearProps: "transform" });
-        if (!isNative && maxX() > 0) {
-          gsap.registerPlugin(ScrollTrigger);
-          context = gsap.context(() => {
-            const tween = gsap.to(rail, {
-              x: () => -maxX(),
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                scroller: projectDialog,
-                start: "top top+=64",
-                end: () => `+=${maxX()}`,
-                pin: windowBox,
-                pinSpacing: true,
-                scrub: true,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                onUpdate: (self) => updateControls(self.progress * maxX()),
-                onRefresh: (self) => updateControls(self.progress * maxX())
-              }
-            });
-            trigger = tween.scrollTrigger;
-          }, panel);
-          if (refreshFrame) cancelAnimationFrame(refreshFrame);
-          refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-        }
-        updateControls(rail.scrollLeft);
-      };
-      const onResize = () => {
-        if (refreshFrame) cancelAnimationFrame(refreshFrame);
-        refreshFrame = requestAnimationFrame(() => {
-          if (!isNative) setupMotion();
-          else updateControls(rail.scrollLeft);
-        });
-      };
-
       previous?.addEventListener("click", onPrevious);
       next?.addEventListener("click", onNext);
       rail.addEventListener("scroll", onNativeScroll, { passive: true });
@@ -703,17 +632,12 @@
       rail.addEventListener("pointerup", onPointerUp);
       rail.addEventListener("pointercancel", onPointerUp);
       carousel.addEventListener("wheel", onWheel, { passive: false });
-      projectDialog.addEventListener("animationend", onDialogLayoutReady);
-      mobile.addEventListener?.("change", onResize);
-      reducedMotion.addEventListener?.("change", onResize);
-      window.addEventListener("resize", onResize, { passive: true });
-      resizeObserver = new ResizeObserver(onResize);
+      panel.classList.add("is-native-gallery");
+      const resizeObserver = new ResizeObserver(onNativeScroll);
       resizeObserver.observe(carousel);
-      setupMotion();
+      onNativeScroll();
       stopFragaSketchMotion = () => {
-        if (refreshFrame) cancelAnimationFrame(refreshFrame);
-        cleanScrollTrigger();
-        resizeObserver?.disconnect();
+        resizeObserver.disconnect();
         previous?.removeEventListener("click", onPrevious);
         next?.removeEventListener("click", onNext);
         rail.removeEventListener("scroll", onNativeScroll);
@@ -722,10 +646,6 @@
         rail.removeEventListener("pointerup", onPointerUp);
         rail.removeEventListener("pointercancel", onPointerUp);
         carousel.removeEventListener("wheel", onWheel);
-        projectDialog.removeEventListener("animationend", onDialogLayoutReady);
-        mobile.removeEventListener?.("change", onResize);
-        reducedMotion.removeEventListener?.("change", onResize);
-        window.removeEventListener("resize", onResize);
         panel.classList.remove("is-native-gallery");
       };
     }
@@ -1510,9 +1430,21 @@
     event.preventDefault();
     navigatePageView(routeLink.dataset.viewTarget, false, routeLink.hash.slice(1));
   });
-  menuButton.addEventListener("click", () => { const open = menuButton.getAttribute("aria-expanded") !== "true"; menuButton.setAttribute("aria-expanded", String(open)); menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation"); nav.classList.toggle("is-open", open); });
-  nav.addEventListener("click", (event) => { if (event.target.closest("a")) { menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Open navigation"); nav.classList.remove("is-open"); } });
-  $(".mobile-talk")?.addEventListener("click", () => { menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Open navigation"); nav.classList.remove("is-open"); });
+  const setMenuOpen = (open) => {
+    menuButton.setAttribute("aria-expanded", String(open));
+    menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    nav.classList.toggle("is-open", open);
+  };
+  menuButton.addEventListener("click", () => setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenuOpen(false);
+  });
+  $(".mobile-talk")?.addEventListener("click", () => setMenuOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || menuButton.getAttribute("aria-expanded") !== "true") return;
+    setMenuOpen(false);
+    menuButton.focus();
+  });
   $("#contactForm").addEventListener("submit", (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
