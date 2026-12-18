@@ -143,7 +143,16 @@
       const index = apparelViewOrder.indexOf(apparelView(image));
       return index < 0 ? apparelViewOrder.length : index;
     };
-    return [...apparelStyles.values()].flatMap((style) => style.sort((a, b) => rank(a) - rank(b)));
+    const stylePriority = (key) => {
+      const value = String(key).toLowerCase();
+      if (value.includes("jacket with crochet")) return 0;
+      if (value.includes("cuffed straight leg")) return 1;
+      return 2;
+    };
+    const orderedStyles = [...apparelStyles.entries()]
+      .sort(([a], [b]) => stylePriority(a) - stylePriority(b))
+      .map(([, style]) => style);
+    return orderedStyles.flatMap((style) => style.sort((a, b) => rank(a) - rank(b)));
   };
   const apparelStyleDescription = (group, style, note) => {
     if (group === "Modest wear") return modestwearDescriptions[style.split(" / ").at(-1)] || "A considered modestwear silhouette with a refined finish and full-length drape.";
@@ -332,7 +341,7 @@
     const projectInfo = project === "fragaligence" ? `<section class="project-info-card project-info-card--fraga" aria-label="Project information"><h3>Project information</h3><dl><div><dt>Discipline</dt><dd>Fashion Design</dd></div><div><dt>Designer</dt><dd>Ashira Fernando</dd></div><div><dt>Tools</dt><dd>Adobe Illustrator / Photoshop / InDesign</dd></div><div class="project-info-skills"><dt>Skills</dt><dd><ul><li>Commercial Awareness and Working with Industry</li><li>Communication</li><li>Creative Problem Solving and Agility</li><li>Curiosity and Risk Taking</li><li>Drive and Motivation</li><li>Emotional Intelligence</li></ul></dd></div></dl></section>` : "";
     const researchNote = project === "fragaligence" ? `<aside class="project-research-note project-research-note--compact"><div><span class="section-kicker">FRAGALIGENCE / THE RESEARCH</span><h3 data-no-letter-motion><span>The science behind</span><span>my designs</span></h3></div><p class="project-research-summary">A collection shaped by Kintsugi and fashion psychology, exploring how emotional imperfection can become expressive design.</p><details class="project-research-details"><summary>Read the full research</summary><p>Fragaligence explores the beauty found within emotional imperfection, drawing from the philosophy of Kintsugi, where brokenness is not concealed, but transformed into something meaningful. This concept is supported by my dissertation, <em>The Nodes of Emotion and Fashion: Psychological Influences of Clothing Choices</em>, which investigates the psychological relationship between what we wear and how we feel. Through research into enclothed cognition, colour, fit, style, self-perception and emotional states, the study examines clothing as both an expression of the self and an influence on our psychological experience. Together, the research and collection investigate a central idea: clothing is not simply worn on the body, it becomes part of how we experience, communicate and perceive ourselves.</p></details><div class="science-actions"><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" download>Download PDF <span aria-hidden="true">↓</span></a></div></aside>` : "";
     const projectFooter = `<footer class="project-footer"><a href="#contact" data-close-project-contact>Contact Ashira <span aria-hidden="true">↗</span></a><nav class="footer-social" aria-label="Social profiles"><a href="https://www.linkedin.com/in/ashirafernando/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><span class="social-monogram" aria-hidden="true">in</span></a><span class="social-profile" aria-label="Behance profile to be linked"><span class="social-monogram social-behance" aria-hidden="true">Bē</span></span><span class="social-profile" aria-label="Instagram profile to be linked"><span class="social-monogram social-instagram" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.8" r=".8"/></svg></span></span></nav></footer>`;
-        projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle">${esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${researchNote}</header>${linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : ""}${projectInfo}${project === "technical-development" ? "" : `<div class="gallery-tools"><span>${gallery.length} images / select a frame to view</span></div>`}<div class="project-gallery project-gallery--${esc(project)}"></div>${projectFooter}`;
+        projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle">${esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${researchNote}</header>${linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : ""}${projectInfo}<div class="project-gallery project-gallery--${esc(project)}"></div>${projectFooter}`;
     const grid = $(".project-gallery", projectContent);
     const storyStages = [
       ["Inspiration", "Kintsugi, imperfect emotions and the starting point of the collection."],
@@ -451,6 +460,14 @@
           return `<article class="graphic-stack-card"><div class="graphic-stack-topic">${esc(group)}</div><div class="graphic-stack-caption"><h4>${esc(title)}</h4><p>${esc(context ? `${context} · ${topic}` : topic)}</p></div>${tile}</article>`;
         };
         const styles = [...new Set(items.map(styleKey))];
+        if (project === "garment-design" && group === "Denims & Hypertwills") {
+          const normalized = (value) => String(value).toLowerCase();
+          styles.sort((a, b) => {
+            const aIndex = normalized(a).includes("jacket with crochet") ? 0 : normalized(a).includes("cuffed straight leg") ? 1 : 2;
+            const bIndex = normalized(b).includes("jacket with crochet") ? 0 : normalized(b).includes("cuffed straight leg") ? 1 : 2;
+            return aIndex - bIndex;
+          });
+        }
         if (project === "textile-surface" && group === "Appliques") {
           const order = ["Jacket appliqué styles", "Wide-leg heart appliqué", "Rinse-wash bootcut appliqués", "Dark and medium-wash heart appliqués"];
           styles.sort((a, b) => order.indexOf(a) - order.indexOf(b));

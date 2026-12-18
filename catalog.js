@@ -75,7 +75,7 @@
     ],
     professional: [
       {
-        id: "garment-design", title: "Commercial apparel design", category: "Garment concepts / Collection development",
+        id: "garment-design", title: "Commercial Apparel Design", category: "Garment concepts / Collection development",
         description: "Commercial garment concepts for fashion brands, spanning denims and hypertwills, modest wear and streetwear. The work develops silhouettes, embellishment, fabric detail and product presentation from client direction.",
         cardDescription: "Womenswear concepts across denim, modest wear and contemporary streetwear.",
         cover: "assets/images/commercial-apparel-design.png",
