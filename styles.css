@@ -4949,6 +4949,17 @@ dialog.lightbox[data-project="neuromagination"] .lightbox-figure figcaption { co
 .site-header .site-nav { gap: clamp(18px, 2.2vw, 34px); }
 .site-header .site-nav a { font-size: 12px; }
 .site-header .site-nav .nav-contact { padding: 13px 18px; border-radius: 999px; }
+
+/* Reference navigation treatment: keep the existing glass box, refine only the type. */
+.site-header .site-nav a {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.site-header .site-nav { gap: clamp(20px, 2.8vw, 42px); }
+.site-header .site-nav .nav-contact { display: inline-flex; align-items: center; gap: 5px; }
+.site-header .site-nav .nav-contact span { font-family: Georgia, "Times New Roman", serif; font-size: .9em; line-height: 1; }
 .hero-editorial { --editorial-paper: #f5f3ef; min-height: max(720px, 100svh); }
 .hero-editorial .hero-marquee {
   top: 20%;
