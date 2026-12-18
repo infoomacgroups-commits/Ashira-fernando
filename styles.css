@@ -4351,13 +4351,15 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   opacity:1;
   transform:none;
 }
-.project-gallery--geometry .gallery-tile--lead{grid-column:span 5;grid-row:span 2}
+.project-gallery--geometry .gallery-tile--lead{grid-column:span 5;grid-row:auto}
 .project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(2){grid-column:span 7}
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3){grid-column:span 4}
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(4){grid-column:span 3}
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(5){grid-column:span 5}
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(6){grid-column:span 4}
-.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(7){grid-column:span 3}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3){grid-column:span 5}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(4){grid-column:span 4}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(5){grid-column:span 3}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(6){grid-column:span 5}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(7){grid-column:span 4}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(8){grid-column:span 3}
+.project-gallery--geometry .gallery-section--collection-development .gallery-tile:nth-child(3) .gallery-image img{object-fit:contain}
 .project-gallery--geometry .gallery-tile--final{grid-column:1/-1}
 .project-gallery--geometry .gallery-section--collection-development .gallery-image{
   height:clamp(220px,25vw,380px);
@@ -6088,4 +6090,21 @@ dialog.lightbox--technical-detail :is(.lightbox-step, .dialog-close):hover { bac
     height: clamp(180px, 52vw, 260px);
     border-radius: 16px;
   }
+}
+
+.technical-project-title span { display: inline-block; max-width: 100%; }
+.dialog-project-head .technical-project-title { overflow-wrap: normal; word-break: normal; }
+.gallery-style-category { margin: 0 0 5px; font-size: 11px; }
+@media (min-width: 901px) {
+  .project-gallery--technical-development .technical-sheet-grid--single-row {
+    --sheet-gap: clamp(10px, 1.3vw, 16px);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 2 * var(--sheet-gap)) / 3);
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x proximity;
+  }
+  .technical-sheet-grid--single-row .gallery-tile { scroll-snap-align: start; }
+  .technical-sheet-grid--single-row .gallery-tile:focus-visible { outline-offset: -2px; }
 }

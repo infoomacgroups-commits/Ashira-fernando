@@ -22,6 +22,7 @@
   }));
   const geometrySequence = [
     ["01-front.jpg", "Front"], ["02-concept-board.jpg", "Concept Board"],
+    ["09-collection-lineup-detail.webp", "Collection Lineup Detail"],
     ["03-brand-board.jpg", "Brand Board"], ["04-consumer-board.jpg", "Consumer Board"],
     ["05-mood-board.jpg", "Mood Board"], ["06-season-board.jpg", "Season Board"],
     ["07-colour-palette.jpg", "Colour Palette"], ["08-collection-lineup.jpg", "Collection Lineup"]
