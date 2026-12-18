@@ -72,7 +72,6 @@
     "Portfolio pages": "The collection narrative, research and development presented as complete, readable pages.",
     "Collection development": "A focused sequence of concept, research and collection development boards.",
     "Concept and development": "From cultural research and material experiments to the finished collection direction.",
-    "Fashion shoot": "Final looks from the collection, shown together at a comfortable viewing size.",
     "Denims & Hypertwills": "Commercial denim and hypertwill concepts developed for a US fashion brand, from silhouettes and washes to trims, detailing and product presentation.",
     "Modest wear": "Collection concepts developed for an affordable-luxury modest fashion label, informed by its audience, identity and seasonal trends.",
     "Streetwear": "Contemporary streetwear concepts developed around client brand direction, trend research and original garment artwork.",
@@ -341,8 +340,17 @@
     const projectInfo = project === "fragaligence" ? `<section class="project-info-card project-info-card--fraga" aria-label="Project information"><h3>Project information</h3><dl><div><dt>Discipline</dt><dd>Fashion Design</dd></div><div><dt>Designer</dt><dd>Ashira Fernando</dd></div><div><dt>Tools</dt><dd>Adobe Illustrator / Photoshop / InDesign</dd></div><div class="project-info-skills"><dt>Skills</dt><dd><ul><li>Commercial Awareness and Working with Industry</li><li>Communication</li><li>Creative Problem Solving and Agility</li><li>Curiosity and Risk Taking</li><li>Drive and Motivation</li><li>Emotional Intelligence</li></ul></dd></div></dl></section>` : "";
     const researchNote = project === "fragaligence" ? `<aside class="project-research-note project-research-note--compact"><div><span class="section-kicker">FRAGALIGENCE / THE RESEARCH</span><h3 data-no-letter-motion><span>The science behind</span><span>my designs</span></h3></div><p class="project-research-summary">A collection shaped by Kintsugi and fashion psychology, exploring how emotional imperfection can become expressive design.</p><details class="project-research-details"><summary>Read the full research</summary><p>Fragaligence explores the beauty found within emotional imperfection, drawing from the philosophy of Kintsugi, where brokenness is not concealed, but transformed into something meaningful. This concept is supported by my dissertation, <em>The Nodes of Emotion and Fashion: Psychological Influences of Clothing Choices</em>, which investigates the psychological relationship between what we wear and how we feel. Through research into enclothed cognition, colour, fit, style, self-perception and emotional states, the study examines clothing as both an expression of the self and an influence on our psychological experience. Together, the research and collection investigate a central idea: clothing is not simply worn on the body, it becomes part of how we experience, communicate and perceive ourselves.</p></details><div class="science-actions"><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" target="_blank" rel="noopener">View report <span aria-hidden="true">↗</span></a><a class="text-action" href="assets/reports/nodes-of-emotion.pdf" download>Download PDF <span aria-hidden="true">↓</span></a></div></aside>` : "";
     const projectFooter = `<footer class="project-footer"><a href="#contact" data-close-project-contact>Contact Ashira <span aria-hidden="true">↗</span></a><nav class="footer-social" aria-label="Social profiles"><a href="https://www.linkedin.com/in/ashirafernando/" target="_blank" rel="noopener" aria-label="LinkedIn profile"><span class="social-monogram" aria-hidden="true">in</span></a><span class="social-profile" aria-label="Behance profile to be linked"><span class="social-monogram social-behance" aria-hidden="true">Bē</span></span><span class="social-profile" aria-label="Instagram profile to be linked"><span class="social-monogram social-instagram" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.5" cy="6.8" r=".8"/></svg></span></span></nav></footer>`;
-        const projectLinks = linkHtml ? `<div class="${project === "fragaligence" ? "fraga-lookbook-actions" : "dialog-links"}">${linkHtml}</div>` : "";
-        projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle">${esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${researchNote}</header>${projectLinks}${projectInfo}<div class="project-gallery project-gallery--${esc(project)}"></div>${projectFooter}`;
+    const lookbook = project === "fragaligence" && item.links?.find(link => link.external);
+    const preview = lookbook ? `
+      <section class="fraga-lookbook" aria-label="Fragaligence Lookbook">
+        <a class="fraga-lookbook-preview" href="${esc(lookbook.href)}" target="_blank" rel="noopener">
+          <img src="${esc(optimizedImageSrc(item.cover))}" alt="">
+          <span>Interactive Lookbook <span aria-hidden="true">↗</span></span>
+        </a>
+        <div class="fraga-lookbook-actions">${linkHtml}</div>
+      </section>` : "";
+    const projectLinks = !lookbook && linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : "";
+    projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle">${esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${preview}${researchNote}</header>${projectLinks}${projectInfo}<div class="project-gallery project-gallery--${esc(project)}"></div>${projectFooter}`;
     const grid = $(".project-gallery", projectContent);
     const storyStages = [
       ["Inspiration", "Kintsugi, imperfect emotions and the starting point of the collection."],
@@ -363,7 +371,7 @@
         const board = gallery.find((image) => image.group === "Complete layout");
         const portfolioPages = gallery.filter((image) => image.group === "Portfolio pages");
         const sketchPages = gallery.filter((image) => image.group === "Sketchbook");
-        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / THUMBNAILS</span><h3 id="fragaSketchTitle" data-no-letter-motion>Thumbnail Sketchbook</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Thumbnail Sketchbook</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous thumbnail sketch" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Thumbnail sketchbook pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next thumbnail sketch" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Thumbnail sketchbook progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
+        const sketchPanel = `<section class="fraga-sketch-panel" aria-labelledby="fragaSketchTitle"><div class="fraga-sketch-window"><header class="fraga-sketch-heading"><div><span class="fraga-index">COLLECTION DEVELOPMENT / THUMBNAILS</span><h3 id="fragaSketchTitle" data-no-letter-motion>Thumbnail Sketches</h3></div><span class="fraga-sketch-count" data-fraga-sketch-count aria-live="polite">01 / ${String(sketchPages.length).padStart(2, "0")} - Thumbnail Sketches</span></header><div class="fraga-sketch-carousel"><button class="fraga-sketch-arrow fraga-sketch-arrow--previous" type="button" aria-label="Previous thumbnail sketch" aria-controls="fragaSketchTrack" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><div class="fraga-sketch-grid" id="fragaSketchTrack" role="region" aria-label="Thumbnail Sketches pages" tabindex="0">${sketchPages.map((image) => tile(image, "fraga-sketch-tile")).join("")}</div><button class="fraga-sketch-arrow fraga-sketch-arrow--next" type="button" aria-label="Next thumbnail sketch" aria-controls="fragaSketchTrack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="fraga-sketch-progress" role="progressbar" aria-label="Thumbnail Sketches progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-fraga-sketch-progress></span></div></div></section>`;
         const stageNav = storyStages.map(([title], index) => `<button type="button" data-fraga-stage-index="${index}" aria-pressed="${index === 0}"><span>${String(index + 1).padStart(2, "0")}</span>${esc(title)}</button>`).join("");
         const stageMarkers = storyStages.map((_, index) => `<span class="fraga-scroll-marker" data-fraga-marker="${index}" style="--marker-position:${[2, 21, 44, 68, 87, 97][index]}%" aria-hidden="true"></span>`).join("");
         const shootGroups = [...new Set(gallery.filter((image) => image.group?.startsWith("Lookbook / ")).map((image) => image.group))];
@@ -497,7 +505,7 @@
             }).join("")
           : items.map(renderTile).join("");
         const description = groupDescriptions[group];
-        const heading = group;
+        const heading = group === "Fashion shoot" ? "Fashion Shoot" : group === "Concept and development" ? "Concept and Development" : group;
         return `<section class="gallery-section gallery-section--${slug}"><header class="gallery-section-head" data-reveal><span>${String(groups.indexOf(group) + 1).padStart(2, "0")} / ${String(groups.length).padStart(2, "0")}</span><div><h3>${esc(heading)}</h3>${description ? `<p>${esc(description)}</p>` : ""}</div></header>${textile ? '<div class="textile-rail-window">' : ""}<div class="gallery-section-grid ${styleSections ? "gallery-section-grid--styles" : ""}${textile ? " textile-rail" : ""}">${tiles}</div>${textile ? "</div>" : ""}</section>`;
       }).join("");
     }
@@ -591,7 +599,7 @@
         currentX = clamp(value, 0, maxX());
         const lastCard = currentX >= maxX() - 1;
         activeIndex = lastCard ? cards.length - 1 : clamp(Math.round(currentX / Math.max(1, cardStep())), 0, cards.length - 1);
-        if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")} — Thumbnail Sketchbook`;
+        if (counter) counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(cards.length).padStart(2, "0")} — Thumbnail Sketches`;
         if (progressFill) progressFill.style.transform = `scaleX(${maxX() ? currentX / maxX() : 0})`;
         if (progress) progress.setAttribute("aria-valuenow", String(Math.round(maxX() ? currentX / maxX() * 100 : 0)));
         if (previous) previous.disabled = currentX <= 1;
@@ -1013,6 +1021,8 @@
       ? campaignLandscape
       : image.src;
     const lightboxImage = $("#lightboxImage");
+    window.clearTimeout(imageClickTimer);
+    lightboxPanStart = null;
     setImageZoom(false);
     lightboxImage.classList.remove("is-changing", "is-panning");
     lightboxImage.classList.toggle("lightbox-image--ash-blend", ashBlendArtwork);
@@ -1105,7 +1115,11 @@
     const image = $("#lightboxImage");
     const control = $("#lightboxZoom");
     lightboxZoomScale = Math.max(1, Math.min(4, scale));
-    if (lightboxZoomScale === 1) lightboxPan = { x: 0, y: 0 };
+    const frame = image.parentElement;
+    const limitX = Math.max(0, (image.clientWidth * lightboxZoomScale - frame.clientWidth) / 2);
+    const limitY = Math.max(0, (image.clientHeight * lightboxZoomScale - frame.clientHeight) / 2);
+    lightboxPan.x = Math.max(-limitX, Math.min(limitX, lightboxPan.x));
+    lightboxPan.y = Math.max(-limitY, Math.min(limitY, lightboxPan.y));
     image.style.setProperty("--lightbox-zoom-scale", String(lightboxZoomScale));
     image.style.setProperty("--lightbox-pan-x", `${lightboxPan.x}px`);
     image.style.setProperty("--lightbox-pan-y", `${lightboxPan.y}px`);
@@ -1122,9 +1136,22 @@
   const lightboxImage = $("#lightboxImage");
   lightboxImage.addEventListener("dragstart", (event) => event.preventDefault());
   lightboxImage.addEventListener("selectstart", (event) => event.preventDefault());
-  lightboxImage.addEventListener("wheel", (event) => {
+  const stage = lightboxImage.parentElement;
+  new ResizeObserver(() => {
+    if (lightbox.open) applyImageZoom(lightboxZoomScale);
+  }).observe(stage);
+  stage.addEventListener("wheel", (event) => {
     event.preventDefault();
-    applyImageZoom(lightboxZoomScale * Math.exp(-event.deltaY * 0.002));
+    // Trackpad pinches arrive as Ctrl+wheel. Two-finger scrolling pans enlarged art.
+    const scroll = event.deltaMode === 0 && (event.deltaX || Math.abs(event.deltaY) < 48);
+    if (lightboxZoomScale > 1 && !event.ctrlKey && (event.shiftKey || scroll)) {
+      lightboxPan.x -= event.deltaX || (event.shiftKey ? event.deltaY : 0);
+      if (!event.shiftKey) lightboxPan.y -= event.deltaY;
+      applyImageZoom(lightboxZoomScale);
+      return;
+    }
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+    applyImageZoom(lightboxZoomScale * Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.002)));
   }, { passive: false });
   lightboxImage.addEventListener("pointerdown", (event) => {
     if (lightboxZoomScale <= 1 || event.button !== 0) return;
@@ -1138,14 +1165,9 @@
     if (Math.abs(dx) + Math.abs(dy) > 4) lightboxImage.classList.add("is-panning");
     if (!lightboxImage.classList.contains("is-panning")) return;
     event.preventDefault();
-    const scale = lightboxZoomScale;
-    const frame = lightboxImage.parentElement.getBoundingClientRect();
-    const maxX = Math.max(0, (lightboxImage.clientWidth * scale - frame.width) / 2);
-    const maxY = Math.max(0, (lightboxImage.clientHeight * scale - frame.height) / 2);
-    lightboxPan.x = Math.max(-maxX, Math.min(maxX, lightboxPanStart.panX + dx));
-    lightboxPan.y = Math.max(-maxY, Math.min(maxY, lightboxPanStart.panY + dy));
-    lightboxImage.style.setProperty("--lightbox-pan-x", `${lightboxPan.x}px`);
-    lightboxImage.style.setProperty("--lightbox-pan-y", `${lightboxPan.y}px`);
+    lightboxPan.x = lightboxPanStart.panX + dx;
+    lightboxPan.y = lightboxPanStart.panY + dy;
+    applyImageZoom(lightboxZoomScale);
   });
   const endLightboxPan = (event) => {
     if (!lightboxPanStart || event.pointerId !== lightboxPanStart.pointerId) return;
@@ -1163,7 +1185,7 @@
   lightboxImage.addEventListener("click", (event) => {
     if (suppressImageClick) { event.preventDefault(); suppressImageClick = false; return; }
     window.clearTimeout(imageClickTimer);
-    imageClickTimer = window.setTimeout(() => toggleImageZoom(), 220);
+    imageClickTimer = window.setTimeout(toggleImageZoom, 340);
   });
   lightboxImage.addEventListener("dblclick", (event) => {
     event.preventDefault();
@@ -1499,19 +1521,3 @@
     window.location.href = `mailto:omashee68@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
 })();
-
-
-
-
-/* Keep this project label change scoped to the Fragaligence sketch carousel. */
-new MutationObserver(() => {
-  const title = document.querySelector("#fragaSketchTitle");
-  if (title) title.textContent = title.textContent.replace(/Thumbnail Sketchbook/g, "Thumbnail Sketches");
-  document.querySelectorAll(".fraga-sketch-count").forEach((count) => {
-    count.textContent = count.textContent.replace(/Thumbnail Sketchbook/g, "Thumbnail Sketches");
-  });
-  document.querySelectorAll(".fraga-sketch-grid[aria-label]").forEach((grid) => {
-    grid.setAttribute("aria-label", grid.getAttribute("aria-label").replace(/Thumbnail sketchbook/gi, "Thumbnail Sketches"));
-  });
-}).observe(document.body, { childList: true, subtree: true });
-

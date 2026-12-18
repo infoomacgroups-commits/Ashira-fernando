@@ -17,24 +17,24 @@
   })));
   const fragaSketches = Array.from({ length: 5 }, (_, index) => ({
     src: `assets/images/fragaligence/sketches/sketch-${String(index + 1).padStart(2, "0")}.png`,
-    label: `Thumbnail sketch ${String(index + 1).padStart(2, "0")}`,
+    label: `Thumbnail Sketch ${String(index + 1).padStart(2, "0")}`,
     group: "Sketchbook"
   }));
   const geometrySequence = [
-    ["01-front.jpg", "Front"], ["02-concept-board.jpg", "Concept board"],
-    ["03-brand-board.jpg", "Brand board"], ["04-consumer-board.jpg", "Consumer board"],
-    ["05-mood-board.jpg", "Mood board"], ["06-season-board.jpg", "Season board"],
-    ["07-colour-palette.jpg", "Colour palette"], ["08-collection-lineup.jpg", "Collection lineup"]
+    ["01-front.jpg", "Front"], ["02-concept-board.jpg", "Concept Board"],
+    ["03-brand-board.jpg", "Brand Board"], ["04-consumer-board.jpg", "Consumer Board"],
+    ["05-mood-board.jpg", "Mood Board"], ["06-season-board.jpg", "Season Board"],
+    ["07-colour-palette.jpg", "Colour Palette"], ["08-collection-lineup.jpg", "Collection Lineup"]
   ].map(([file, label]) => ({ src: `assets/images/geometry/${file}`, label, group: "Collection development" }));
 
   const neuroSequence = [
-    ["01-concept-board.jpg", "Concept board"], ["02-makara-motif-extraction.jpg", "Makara motif extraction"],
-    ["03-material-direction.jpg", "Material direction"], ["04-makara-texture-study.jpg", "Architectural lace and Makara texture study"],
-    ["05-makara-pattern.jpg", "Makara tail-inspired organic pattern"], ["06-fabric-manipulation.jpg", "Fabric manipulation moodboard"],
-    ["07-fabric-experiments.jpg", "Fashion fabric experimentation"], ["08-sketches.jpg", "Thumbnail sketches"],
-    ["09-collection-lineup.jpg", "Range board"], ["10-development-board.jpg", "Collection development"],
-    ["11-development-look.jpg", "Look development board"], ["12-look-03-cad.jpg", "Look 03 technical development"],
-    ["13-look-05-cad.jpg", "Look 05 technical development"]
+    ["01-concept-board.jpg", "Concept Board"], ["02-makara-motif-extraction.jpg", "Makara Motif Extraction"],
+    ["03-material-direction.jpg", "Material Direction"], ["04-makara-texture-study.jpg", "Architectural Lace and Makara Texture Study"],
+    ["05-makara-pattern.jpg", "Makara Tail-Inspired Organic Pattern"], ["06-fabric-manipulation.jpg", "Fabric Manipulation Moodboard"],
+    ["07-fabric-experiments.jpg", "Fashion Fabric Experimentation"], ["08-sketches.jpg", "Thumbnail Sketches"],
+    ["09-collection-lineup.jpg", "Range Board"], ["10-development-board.jpg", "Collection Development"],
+    ["11-development-look.jpg", "Look Development Board"], ["12-look-03-cad.jpg", "Look 03 Technical Development"],
+    ["13-look-05-cad.jpg", "Look 05 Technical Development"]
   ].map(([file, label]) => ({ src: `assets/images/neuromagination/${file}`, label, group: "Concept and development" }));
   const neuroPhotos = Array.from({ length: 10 }, (_, index) => ({
     src: `assets/images/neuromagination/photoshoot-${String(index + 1).padStart(2, "0")}.jpg`,
