@@ -4209,7 +4209,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
     display:grid;
     width:min(100%,620px);
     max-width:100%;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:minmax(0,1fr);
     justify-self:center;
     align-items:start;
     justify-content:stretch;
@@ -4255,7 +4255,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
 /* Fashion editorial category links, scoped to the Academic and Professional views. */
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
   width:100%;
-  max-width:20ch;
+  max-width:25ch;
   gap:clamp(12px,1.1vw,18px);
   margin-inline:auto;
   padding:0;
@@ -4270,7 +4270,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   padding:4px 0 5px;
   color:#d0d0d0;
   font-family:Arial,Helvetica,sans-serif;
-  font-size:clamp(28px,2.1vw,34px);
+  font-size:clamp(26px,2vw,32px);
   font-style:normal;
   font-weight:400;
   line-height:1.12;
@@ -4300,7 +4300,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   }
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
     width:auto;
-    max-width:18ch;
+    max-width:24ch;
     font-size:clamp(20px,4.8vw,27px);
     letter-spacing:-.035em;
   }
