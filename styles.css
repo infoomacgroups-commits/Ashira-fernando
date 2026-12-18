@@ -3530,6 +3530,8 @@ dialog.lightbox--apparel-detail .lightbox-figure img.is-zoomed {
   max-width: 100%;
   max-height: 100%;
   transform: translate(var(--lightbox-pan-x, 0px), var(--lightbox-pan-y, 0px)) scale(var(--lightbox-zoom-scale, 1));
+  user-select: none;
+  -webkit-user-drag: none;
 }
 dialog.lightbox--apparel-detail .lightbox-figure img.is-zoomed { cursor: grab; touch-action: none; }
 dialog.lightbox--apparel-detail .lightbox-figure img.is-panning { cursor: grabbing; transition: none; }

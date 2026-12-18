@@ -445,7 +445,7 @@
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
           const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(group, apparelStyleKey(image))} · ${caption}` : label;
-          const photo = `<img${imageClass} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
+          const photo = `<img${imageClass} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = group === "Pure Xpressions campaign"
             ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
             : photo;
@@ -1099,6 +1099,7 @@
   let lightboxPan = { x: 0, y: 0 };
   let lightboxPanStart = null;
   let suppressImageClick = false;
+  let imageClickTimer = null;
   function applyImageZoom(scale) {
     const image = $("#lightboxImage");
     const control = $("#lightboxZoom");
@@ -1118,6 +1119,8 @@
     setImageZoom(!$("#lightboxImage").classList.contains("is-zoomed"));
   }
   const lightboxImage = $("#lightboxImage");
+  lightboxImage.addEventListener("dragstart", (event) => event.preventDefault());
+  lightboxImage.addEventListener("selectstart", (event) => event.preventDefault());
   lightboxImage.addEventListener("wheel", (event) => {
     event.preventDefault();
     applyImageZoom(lightboxZoomScale * Math.exp(-event.deltaY * 0.002));
@@ -1158,6 +1161,12 @@
   $("#lightboxZoom").addEventListener("click", toggleImageZoom);
   lightboxImage.addEventListener("click", (event) => {
     if (suppressImageClick) { event.preventDefault(); suppressImageClick = false; return; }
+    window.clearTimeout(imageClickTimer);
+    imageClickTimer = window.setTimeout(() => toggleImageZoom(), 220);
+  });
+  lightboxImage.addEventListener("dblclick", (event) => {
+    event.preventDefault();
+    window.clearTimeout(imageClickTimer);
     toggleImageZoom();
   });
   let lightboxTouchX = null;
