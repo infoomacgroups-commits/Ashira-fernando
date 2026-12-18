@@ -4256,7 +4256,7 @@ body:is([data-page-view="academic"],[data-page-view="professional"],[data-page-v
 body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
   width:100%;
   max-width:20ch;
-  gap:clamp(18px,1.7vw,28px);
+  gap:clamp(12px,1.1vw,18px);
   margin-inline:auto;
   padding:0;
   background:transparent;
@@ -4295,9 +4295,12 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
 @media(max-width:859px){
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters){
     max-width:min(100%,620px);
-    gap:20px clamp(16px,4vw,28px);
+    gap:12px clamp(18px,4vw,28px);
+    justify-items:start;
   }
   body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index :is(#academicFilters,#professionalFilters) a{
+    width:auto;
+    max-width:18ch;
     font-size:clamp(20px,4.8vw,27px);
     letter-spacing:-.035em;
   }
