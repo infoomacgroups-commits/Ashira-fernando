@@ -1503,13 +1503,15 @@
 
 
 
-/* Portfolio polish pass: shared labels */
-(function(){
-  const titleCase=(value)=>String(value).replace(/\s+/g," ").trim().split(" ").map((word,index)=>{if(!word||(/^[A-Z0-9/&·—–-]+$/.test(word)&&word.length>2))return word;const m=word.match(/^(\W*)(.*?)(\W*)$/);if(!m)return word;return m[1]+m[2].charAt(0).toUpperCase()+m[2].slice(1)+m[3]}).join(" ");
-  const normalize=()=>document.querySelectorAll("h1,h2,h3,h4,h5,h6,nav a,.gallery-caption,.gallery-section-head h3,.gallery-style h4,.section-kicker,.fraga-index,.fraga-sketch-count").forEach(n=>{if(n.dataset.noTitleCase!==undefined)return;const t=n.textContent.trim();if(t)n.textContent=titleCase(t)});
-  const run=()=>{normalize();document.querySelectorAll("[aria-label*='Thumbnail sketchbook' i]").forEach(n=>n.setAttribute("aria-label",n.getAttribute("aria-label").replace(/thumbnail sketchbook/ig,"Thumbnail Sketches")))};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
-  new MutationObserver(()=>{if(!window.__titlePass){window.__titlePass=true;requestAnimationFrame(()=>{normalize();window.__titlePass=false})}}).observe(document.body,{subtree:true,childList:true});
-})();
-  const replaceLegacyLabels=()=>{const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(n=>{if(n.nodeValue.includes("Thumbnail Sketchbook"))n.nodeValue=n.nodeValue.replace(/Thumbnail Sketchbook/g,"Thumbnail Sketches")})};
-  replaceLegacyLabels();
+/* Keep this project label change scoped to the Fragaligence sketch carousel. */
+new MutationObserver(() => {
+  const title = document.querySelector("#fragaSketchTitle");
+  if (title) title.textContent = title.textContent.replace(/Thumbnail Sketchbook/g, "Thumbnail Sketches");
+  document.querySelectorAll(".fraga-sketch-count").forEach((count) => {
+    count.textContent = count.textContent.replace(/Thumbnail Sketchbook/g, "Thumbnail Sketches");
+  });
+  document.querySelectorAll(".fraga-sketch-grid[aria-label]").forEach((grid) => {
+    grid.setAttribute("aria-label", grid.getAttribute("aria-label").replace(/Thumbnail sketchbook/gi, "Thumbnail Sketches"));
+  });
+}).observe(document.body, { childList: true, subtree: true });
+
