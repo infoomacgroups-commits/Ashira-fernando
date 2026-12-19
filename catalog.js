@@ -43,6 +43,114 @@
     group: "Fashion shoot"
   }));
 
+  const visualCommunicationSections = [
+    {
+      title: "Pure Xpressions Campaign",
+      description: "Skincare campaign artwork and its outdoor placement.",
+      cards: [
+        { title: "Always with you Honey.", images: [
+          {"src": "assets/images/visual-communication/pure-xpressions-always-with-you.png", "view": "Campaign Artwork"},
+          {"src": "assets/work/visual-communication/skincare-brand-billboar-mockup.jpg", "view": "Outdoor Placement"}
+        ] }
+      ]
+    },
+    {
+      title: "Fiberglass Brand",
+      description: "Product advertising and company profile design for Machlens.",
+      cards: [
+        { title: "Luxury Bathtub Promotion", images: [
+          {"src": "assets/work/visual-communication/fiberglass-brand-instgram-post-bath-tub-2.jpg", "view": "Bathtub Advertisement"}
+        ] },
+        { title: "Company Profile", images: [
+          {"src": "assets/images/visual-communication/fiberglass/profile-01.jpg", "view": "Cover"},
+          {"src": "assets/images/visual-communication/fiberglass/profile-16.jpg", "view": "Closing Page"}
+        ] },
+        { title: "Company Story", images: [
+          {"src": "assets/images/visual-communication/fiberglass/profile-04.jpg", "view": "About the Company"},
+          {"src": "assets/images/visual-communication/fiberglass/profile-05.jpg", "view": "Vision, Mission and Values"}
+        ] },
+        { title: "Objectives and Strengths", images: [
+          {"src": "assets/images/visual-communication/fiberglass/profile-07.jpg", "view": "Company Objectives"},
+          {"src": "assets/images/visual-communication/fiberglass/profile-08.jpg", "view": "Company Strengths"}
+        ] },
+        { title: "Fiberglass Products", images: [
+          {"src": "assets/images/visual-communication/fiberglass/profile-09.jpg", "view": "Product Range"}
+        ] },
+        { title: "Fiberglass Services", images: [
+          {"src": "assets/images/visual-communication/fiberglass/profile-10.jpg", "view": "Services Overview"}
+        ] }
+      ]
+    },
+    {
+      title: "Bag Technical Drawings",
+      description: "Construction drawings for four bag designs.",
+      cards: [
+        { title: "Backpack", images: [
+          {"src": "assets/work/visual-communication/other-technical-cads-back-pack.jpg", "view": "Front, Back and Interior"}
+        ] },
+        { title: "Duffel Bags", images: [
+          {"src": "assets/work/visual-communication/other-technical-cads-bags.jpg", "view": "Exterior and Open View"},
+          {"src": "assets/work/visual-communication/other-technical-cads-duffel-bag.jpg", "view": "Front, Top and Interior"}
+        ] },
+        { title: "Convertible Duffel Backpack", images: [
+          {"src": "assets/work/visual-communication/other-technical-cads-duffle-back-pack.jpg", "view": "Front, Strap and Interior Views"}
+        ] }
+      ]
+    },
+    {
+      title: "Skincare Brand",
+      description: "Packaging, stationery, merchandise and digital design for Pure Xpressions.",
+      cards: [
+        { title: "Brand Brochure", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-brochure-mockup.jpg", "view": "Brochure Presentation"},
+          {"src": "assets/work/visual-communication/skincare-brand-front-design.jpg", "view": "Front Design"},
+          {"src": "assets/work/visual-communication/skincare-brand-back-design.jpg", "view": "Back Design"}
+        ] },
+        { title: "Product Packaging", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-front.jpg", "view": "Front Panel"},
+          {"src": "assets/work/visual-communication/skincare-brand-back.jpg", "view": "Back Panel"}
+        ] },
+        { title: "Business Cards", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-mockup-1-of-brand.jpg", "view": "Front and Back"},
+          {"src": "assets/work/visual-communication/skincare-brand-mock-up-with-design.jpg", "view": "Card Presentation"},
+          {"src": "assets/work/visual-communication/skincare-brand-mockup-2-of-brand.jpg", "view": "Card Detail"}
+        ] },
+        { title: "Letterhead", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-letter-head.jpg", "view": "Letterhead Design"}
+        ] },
+        { title: "Notebook", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-diary.jpg", "view": "Notebook Cover"}
+        ] },
+        { title: "Branded Tote Bags", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-bag.jpg", "view": "Kraft Tote"},
+          {"src": "assets/work/visual-communication/skincare-brand-pure-xpressions-mockup-2.jpg", "view": "Canvas Tote"}
+        ] },
+        { title: "Cap and T-Shirt", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-cap-mockup-with-design.jpg", "view": "Embroidered Cap"},
+          {"src": "assets/work/visual-communication/skincare-brand-mockup-of-t-shirt-and-cap-with-design.jpg", "view": "Cap and T-Shirt Worn Together"},
+          {"src": "assets/work/visual-communication/skincare-brand-mockup-with-design.jpg", "view": "Printed T-Shirt"}
+        ] },
+        { title: "Ceramic Mugs", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-mug-mockup.jpg", "view": "Branded Mug Pair"}
+        ] },
+        { title: "Skincare Banner", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-banner.jpg", "view": "Banner Design"}
+        ] },
+        { title: "Honey Print Advertisement", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-poster.jpg", "view": "Print Artwork"}
+        ] },
+        { title: "Editorial Advertising", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-paper-advertisment-mock-up.jpg", "view": "Print Advertisement"},
+          {"src": "assets/work/visual-communication/skincare-brand-pure-xpressions.jpg", "view": "Magazine Spread"}
+        ] },
+        { title: "Website Design", images: [
+          {"src": "assets/work/visual-communication/skincare-brand-mockup-with-design-web-page.jpg", "view": "Website on a Laptop"},
+          {"src": "assets/work/visual-communication/skincare-brand-web-page-layout.jpg", "view": "Homepage Layout"}
+        ] }
+      ]
+    }
+  ];
+
   window.SITE_DATA = {
     projects: [
       {
@@ -97,11 +205,12 @@
         coverAlt: "Appliqué and textile surface design sample"
       },
       {
-        id: "visual-communication", title: "Graphic & visual communication", category: "Branding / Digital content",
+        id: "visual-communication", title: "Graphic & Visual Communication", category: "Branding / Digital content",
         description: "Visual systems and campaign material for brand communication, including skincare branding, digital layouts, business-profile work and product graphics.",
         cardDescription: "Brand identities, campaign systems and digital communication across print and screen.",
         coverAlt: "Pure Xpressions skincare brand communication sample",
-        links: [{ label: "View Fiberglass business profile", href: "assets/work/pdf/fiberglass-business-profile.pdf", external: true }]
+        artworkSections: visualCommunicationSections,
+        links: [{ label: "Download the Fiberglass Company Profile PDF", href: "assets/work/pdf/fiberglass-business-profile.pdf", download: true }]
       }
     ],
     reports: [

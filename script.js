@@ -66,6 +66,7 @@
     "surface-prints-white-tee-sunlit-urban-street-style-portrait.jpg"
 ]);
   const textileModelView = (image) => textileModelViews.has(image.src.split("/").at(-1));
+  const campaignArtwork = "assets/images/visual-communication/pure-xpressions-always-with-you.png";
   const campaignLandscape = "assets/images/visual-communication/pure-xpressions-always-with-you-landscape.png";
   const campaignMedia = "(min-width: 760px) and (orientation: landscape)";
   const groupDescriptions = {
@@ -342,7 +343,12 @@
     const professionalItem = data.professional.find((p) => p.id === project);
     const item = professionalItem ? { ...professionalItem, images: media.find((m) => m.id === project)?.items || media.find((m) => m.items?.[0]?.src.includes(`/work/${project}/`))?.items || [] } : data.projects.find((p) => p.id === project);
     if (!item) return;
-    gallery = (item.images || []).map((image, index) => ({ ...image, index }));
+    const artworkSections = item.artworkSections;
+    gallery = artworkSections
+      ? artworkSections.flatMap(({ title: group, cards }) => cards.flatMap(({ title, images }) =>
+        images.map(({ src, view }) => ({ src, group, title, label: `${title} – ${view}` }))
+      ))
+      : (item.images || []).map((image, index) => ({ ...image, index }));
     if (project === "garment-design") gallery = orderApparelGallery(gallery);
     if (project === "technical-development") {
       gallery = normalizeTechnicalGallery(gallery);
@@ -379,8 +385,9 @@
         </a>
         <div class="fraga-lookbook-actions">${linkHtml}</div>
       </section>` : "";
-    const projectLinks = !lookbook && linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : "";
-    projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle"${project === "technical-development" ? ' class="technical-project-title" data-no-letter-motion' : ""}>${project === "technical-development" ? "Apparel CAD &amp; <span>Technical Development</span>" : esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${preview}${researchNote}</header>${projectLinks}${projectInfo}<div class="project-gallery project-gallery--${esc(project)}"></div>${projectFooter}`;
+    const projectLinks = !lookbook && !artworkSections && linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : "";
+    const artworkDownload = artworkSections && linkHtml ? `<div class="dialog-links graphic-download">${linkHtml}</div>` : "";
+    projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle"${project === "technical-development" ? ' class="technical-project-title" data-no-letter-motion' : ""}>${project === "technical-development" ? "Apparel CAD &amp; <span>Technical Development</span>" : esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${preview}${researchNote}</header>${projectLinks}${projectInfo}<div class="project-gallery project-gallery--${esc(project)}"></div>${artworkDownload}${projectFooter}`;
     const grid = $(".project-gallery", projectContent);
     const storyStages = [
       ["Inspiration", "Kintsugi, imperfect emotions and the starting point of the collection."],
@@ -440,8 +447,11 @@
       const galleryGroup = (image) => (project === "garment-design" ? apparelGalleryGroup(image) : image.group) || "Selected work";
       const groups = [...new Set(visibleImages.map(galleryGroup))];
       const textile = project === "textile-surface";
-      const graphics = project === "visual-communication";
-      grid.innerHTML = groups.map((group) => {
+      const graphics = Boolean(artworkSections);
+      const topicNav = graphics ? `<nav class="graphic-topic-nav" aria-label="Design topics">${groups.map(group =>
+        `<button type="button" class="text-action" data-graphic-topic="${groupSlug(group)}">${esc(group)}</button>`
+      ).join("")}</nav>` : "";
+      grid.innerHTML = topicNav + groups.map((group) => {
         const items = visibleImages.filter((image) => galleryGroup(image) === group);
         const slug = groupSlug(group);
         const styleSections = ["garment-design", "textile-surface"].includes(project) && ["Denims & Hypertwills", "Modest wear", "Streetwear", "Appliques", "Embroidery", "Textile Repeat Patterns", "Surface Prints"].includes(group);
@@ -476,7 +486,7 @@
           if (project === "technical-development" && image.src.includes("source-pdf-pages/")) modifiers.push("gallery-tile--source-pdf");
           const apparel = project === "garment-design";
           if (apparel) modifiers.push("apparel-product-tile");
-          const neutralBackdrop = textile || (graphics && group === "other Technical CADs");
+          const neutralBackdrop = textile || (graphics && group === "Bag Technical Drawings");
           const imageClass = neutralBackdrop ? ' class="neutral-backdrop-candidate"' : "";
           const loading = image.index < (project === "geometry" || project === "neuromagination" ? 3 : 2) ? "eager" : "lazy";
           const inlineStyle = project === "technical-development"
@@ -486,19 +496,25 @@
           const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
           const photo = `<img${imageClass} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
-          const art = group === "Pure Xpressions campaign"
+          const art = image.src === campaignArtwork
             ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
             : photo;
           const tileLabel = project === "technical-development" ? caption : imageLabel;
           const reveal = apparel ? "" : ` data-reveal style="${inlineStyle}"`;
           const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}"${reveal} data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(tileLabel)}"><span class="gallery-image">${art}</span>${caption && !graphics ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;
-          if (!graphics) return tile;
-          const parts = label.split(" / ").filter(Boolean);
-          const title = parts.at(-1) || group;
-          const context = parts.slice(1, -1).join(" · ");
-          const topic = groupDescriptions[group] ? `${group} · ${groupDescriptions[group]}` : group;
-          return `<article class="graphic-stack-card"><div class="graphic-stack-topic">${esc(group)}</div><div class="graphic-stack-caption"><h4>${esc(title)}</h4><p>${esc(context ? `${context} · ${topic}` : topic)}</p></div>${tile}</article>`;
+          return tile;
         };
+        if (graphics) {
+          const section = artworkSections.find(section => section.title === group);
+          const cards = section.cards.map(({ title }) => {
+            const [main, ...related] = items.filter(image => image.title === title);
+            const views = related.length
+              ? `<div class="graphic-card-artwork graphic-card-artwork--paired">${renderTile(main)}<div class="graphic-card-related">${related.map(renderTile).join("")}</div></div>`
+              : `<div class="graphic-card-artwork">${renderTile(main)}</div>`;
+            return `<article class="graphic-stack-card"><header class="graphic-stack-caption"><h4>${esc(title)}</h4></header>${views}</article>`;
+          }).join("");
+          return `<section class="gallery-section graphic-topic gallery-section--${slug}" data-topic="${slug}"><header class="gallery-section-head"><h3>${esc(group)}</h3><p>${esc(section.description)}</p></header><div class="graphic-card-stack">${cards}</div></section>`;
+        }
         const styles = [...new Set(items.map(styleKey))];
         if (project === "garment-design" && group === "Denims & Hypertwills") {
           const normalized = (value) => String(value).toLowerCase();
@@ -712,15 +728,13 @@
       };
     }
     renderGallery();
-    if (project === "visual-communication") {
-      const stack = document.createElement("div");
-      stack.className = "graphic-card-stack";
-      grid.querySelectorAll(".gallery-section").forEach(section => {
-        const cards = section.querySelectorAll(".graphic-stack-card");
-        cards[0]?.prepend(section.querySelector(".gallery-section-head"));
-        cards.forEach(card => stack.append(card));
+    if (artworkSections) {
+      grid.addEventListener("click", event => {
+        const button = event.target.closest("[data-graphic-topic]");
+        if (!button) return;
+        const section = grid.querySelector(`[data-topic="${CSS.escape(button.dataset.graphicTopic)}"]`);
+        section?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
       });
-      grid.replaceChildren(stack);
     }
     projectDialog.dataset.project = project;
     const closeProject = $("[data-close-project]", projectDialog);
@@ -1046,7 +1060,7 @@
       apparelThumbnails.replaceChildren();
       delete apparelThumbnails.dataset.style;
     }
-    const lightboxSrc = image.group === "Pure Xpressions campaign" && matchMedia(campaignMedia).matches
+    const lightboxSrc = image.src === campaignArtwork && matchMedia(campaignMedia).matches
       ? campaignLandscape
       : image.src;
     const lightboxImage = $("#lightboxImage");
@@ -1069,7 +1083,7 @@
       if (imageSourceIndex < imageSources.length) lightboxImage.src = imageSources[imageSourceIndex];
       else lightboxImage.onerror = null;
     };
-    const neutralBackdrop = project === "textile-surface" || (project === "visual-communication" && image.group === "other Technical CADs");
+    const neutralBackdrop = project === "textile-surface" || (project === "visual-communication" && image.group === "Bag Technical Drawings");
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
     lightboxImage.onload = neutralBackdrop ? () => prepareApparelImage(lightboxImage) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
@@ -1278,7 +1292,7 @@
     ["practice", "All"],
     ["practice-technical-development", "Apparel CAD And Technical Development"],
     ["practice-garment-design", "Apparel Design"],
-    ["practice-visual-communication", "Graphic Design And Visual Communication"],
+    ["practice-visual-communication", "Graphic & Visual Communication"],
     ["practice-textile-surface", "Textile And Surface Design"]
   ];
   const researchFilters = [["research", "All"], ...researchCategories.map(({ hash, label }) => [hash, label])];
