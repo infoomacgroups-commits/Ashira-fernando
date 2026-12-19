@@ -1225,7 +1225,28 @@
   };
   lightboxImage.addEventListener("pointerup", endLightboxPan);
   lightboxImage.addEventListener("pointercancel", endLightboxPan);
-  $("#lightboxZoom").addEventListener("click", toggleImageZoom);
+  const zoomControl = $("#lightboxZoom");
+  const toggleZoomFromControl = () => {
+    window.clearTimeout(imageClickTimer);
+    toggleImageZoom();
+  };
+  zoomControl.addEventListener("click", toggleZoomFromControl);
+  // A tap immediately after panning may not generate a synthetic click.
+  let zoomTapStart = null;
+  zoomControl.addEventListener("touchstart", (event) => {
+    zoomTapStart = event.touches.length === 1 ? event.changedTouches[0] : null;
+  }, { passive: true });
+  zoomControl.addEventListener("touchcancel", () => { zoomTapStart = null; });
+  zoomControl.addEventListener("touchend", (event) => {
+    const start = zoomTapStart;
+    const end = event.changedTouches[0];
+    zoomTapStart = null;
+    if (!start || !end || start.identifier !== end.identifier || event.touches.length) return;
+    if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 10) return;
+    if (!zoomControl.contains(document.elementFromPoint(end.clientX, end.clientY))) return;
+    event.preventDefault();
+    toggleZoomFromControl();
+  }, { passive: false });
   lightboxImage.addEventListener("click", (event) => {
     if (suppressImageClick) { event.preventDefault(); suppressImageClick = false; return; }
     window.clearTimeout(imageClickTimer);
