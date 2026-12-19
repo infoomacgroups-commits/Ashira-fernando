@@ -5576,7 +5576,7 @@ dialog.lightbox[data-project="fragaligence"] .lightbox-figure img {
 .site-cursor.is-active .site-cursor__ring { width: 48px; height: 48px; margin: -7px; background: rgba(245,243,239,.72); }
 .site-cursor.is-pressed .site-cursor__ring { transform: scale(.82); }
 body.has-site-cursor.has-pointer-cursor,
-body.has-site-cursor.has-pointer-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile) { cursor: none !important; }
+body.has-site-cursor.has-pointer-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile):where(:not(dialog.lightbox[data-project="visual-communication"] *)) { cursor: none !important; }
 body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
 
 @media (min-width: 810px) and (max-width: 1023px) {
@@ -6156,4 +6156,31 @@ dialog.lightbox--technical-detail :is(.lightbox-step, .dialog-close):hover { bac
   .project-gallery--visual-communication .graphic-card-artwork--paired > .gallery-tile .gallery-image {
     height: clamp(175px, 36svh, 360px);
   }
+}
+
+/* The site cursor is outside the modal's top layer, so use native cursors here. */
+dialog.lightbox[data-project="visual-communication"][open] {
+  color: #202321;
+  background: #e5e8e8;
+  cursor: default;
+}
+dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar, .lightbox-hint, figcaption) {
+  color: #3d4340;
+}
+dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar button, .lightbox-step) {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #697370;
+  border-radius: 8px;
+  color: #202321;
+  background: #f5f7f6;
+  cursor: pointer;
+}
+dialog.lightbox[data-project="visual-communication"] .lightbox-toolbar [data-close-lightbox] {
+  background: #303634;
+  color: #fff;
+}
+dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar button, .lightbox-step):focus-visible {
+  outline: 2px solid #202321;
+  outline-offset: 3px;
 }
