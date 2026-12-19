@@ -4585,14 +4585,22 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   .fraga-sketch-tile .gallery-image { width: min(100%, 300px); }
 }
 
-/* The landscape thumbnail sheet uses the full editorial row width. */
-.project-gallery--neuromagination .gallery-tile--thumbnail-sketches { grid-column: 1 / -1 !important; }
+/* Center the sketch sheet and its caption at the artwork's displayed width. */
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches {
+  grid-column: 1 / -1 !important;
+  width: min(100%, 460px);
+  justify-self: center;
+}
 .project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image {
   --board-limit: none;
-  aspect-ratio: 3.4 / 1;
 }
-.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image img { height: 100%; }
-.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image img { object-fit: contain; }
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image img {
+  width: 100%;
+  height: auto;
+}
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-caption {
+  text-align: center;
+}
 .project-gallery--fragaligence .fraga-sketch-panel {
   width: 100%;
   margin: 0;
