@@ -193,10 +193,11 @@
     "Tommy Hilfiger · Sportswear", "Legging & Vest Tech Pack"
   ];
   const denimProducts = new Map([
-    [1, "Jumpsuits & Dungarees"], [9, "Jumpsuits & Dungarees"], [13, "Jumpsuits & Dungarees"],
-    [15, "Jumpsuits & Dungarees"], [2, "Pants"], [4, "Pants"], [5, "Pants"],
-    [6, "Pants"], [14, "Pants"], [16, "Pants"], [8, "Shirts & Tops"],
-    [11, "Shirts & Tops"], [7, "Jackets"], [10, "Jackets"], [12, "Jackets"]
+    [1, "Jumpsuits & Dungarees"], [10, "Jumpsuits & Dungarees"],
+    [14, "Jumpsuits & Dungarees"], [16, "Jumpsuits & Dungarees"],
+    [2, "Pants"], [4, "Pants"], [5, "Pants"], [6, "Pants"], [13, "Pants"], [15, "Pants"],
+    [9, "Shirts & Tops"],
+    [7, "Jackets"], [8, "Jackets"], [11, "Jackets"], [12, "Jackets"]
   ]);
   const normalizeTechnicalGallery = (images) => images.filter(({ src }) => !src.endsWith("/jeans-and-pants-mid-waist-capri-jeans-2.webp")).map((image) => {
     const source = String(image.src || "").toLowerCase();
@@ -247,7 +248,7 @@
     const productDelta = productOrder.indexOf(a.technicalProduct) - productOrder.indexOf(b.technicalProduct);
     if (productDelta) return productDelta;
     if (a.group === "Denim Design" && a.technicalProduct === "Pants") {
-      const pantsOrder = [2, 4, 6, 5, 14, 16];
+      const pantsOrder = [2, 4, 6, 5, 13, 15];
       return pantsOrder.indexOf(technicalSourcePage(a)) - pantsOrder.indexOf(technicalSourcePage(b));
     }
     return technicalSourcePage(a) - technicalSourcePage(b) || String(a.src).localeCompare(String(b.src), undefined, { numeric: true, sensitivity: "base" });
