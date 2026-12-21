@@ -71,7 +71,7 @@
   const campaignMedia = "(min-width: 760px) and (orientation: landscape)";
   const groupDescriptions = {
     "Portfolio pages": "The collection narrative, research and development presented as complete, readable pages.",
-    "Collection development": "A focused sequence of concept, research and collection development boards.",
+    "Collection Development": "A focused sequence of concept, research and collection development boards.",
     "Concept and development": "From cultural research and material experiments to the finished collection direction.",
     "Denims & Hypertwills": "Commercial denim and hypertwill concepts developed for a US fashion brand, from silhouettes and washes to trims, detailing and product presentation.",
     "Modest wear": "Collection concepts developed for an affordable-luxury modest fashion label, informed by its audience, identity and seasonal trends.",
@@ -168,9 +168,13 @@
       return 2;
     };
     const orderedStyles = [...apparelStyles.entries()]
-      .sort(([a], [b]) => stylePriority(a) - stylePriority(b))
-      .map(([, style]) => style);
-    return orderedStyles.flatMap((style) => style.sort((a, b) => rank(a) - rank(b)));
+      .sort(([a], [b]) => stylePriority(a) - stylePriority(b));
+    const jeansIndex = orderedStyles.findIndex(([key]) => key === "Denims & Hypertwills / Cuffed Straight Leg Jeans");
+    const jacketIndex = orderedStyles.findIndex(([key]) => key === "Denims & Hypertwills / Jacket / Embroidered Denim Jacket");
+    if (jeansIndex >= 0 && jacketIndex >= 0) {
+      [orderedStyles[jeansIndex], orderedStyles[jacketIndex]] = [orderedStyles[jacketIndex], orderedStyles[jeansIndex]];
+    }
+    return orderedStyles.flatMap(([, style]) => style.sort((a, b) => rank(a) - rank(b)));
   };
   const apparelStyleDescription = (group, style, note) => {
     if (group === "Modest wear") return modestwearDescriptions[style.split(" / ").at(-1)] || "A considered modestwear silhouette with a refined finish and full-length drape.";
@@ -525,14 +529,6 @@
           return `<section class="gallery-section graphic-topic gallery-section--${slug}" data-topic="${slug}"><header class="gallery-section-head"><h3>${esc(group)}</h3><p>${esc(section.description)}</p></header><div class="graphic-card-stack">${cards}</div></section>`;
         }
         const styles = [...new Set(items.map(styleKey))];
-        if (project === "garment-design" && group === "Denims & Hypertwills") {
-          const normalized = (value) => String(value).toLowerCase();
-          styles.sort((a, b) => {
-            const aIndex = normalized(a).includes("jacket with crochet") ? 0 : normalized(a).includes("cuffed straight leg") ? 1 : 2;
-            const bIndex = normalized(b).includes("jacket with crochet") ? 0 : normalized(b).includes("cuffed straight leg") ? 1 : 2;
-            return aIndex - bIndex;
-          });
-        }
         if (project === "textile-surface" && group === "Appliques") {
           const order = ["Jacket appliqué styles", "Wide-leg heart appliqué", "Rinse-wash bootcut appliqués", "Dark and medium-wash heart appliqués"];
           styles.sort((a, b) => order.indexOf(a) - order.indexOf(b));

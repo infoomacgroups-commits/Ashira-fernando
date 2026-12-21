@@ -26,7 +26,7 @@
     ["03-brand-board.jpg", "Brand Board"], ["04-consumer-board.jpg", "Consumer Board"],
     ["05-mood-board.jpg", "Mood Board"], ["06-season-board.jpg", "Season Board"],
     ["07-colour-palette.jpg", "Colour Palette"], ["08-collection-lineup.jpg", "Collection Lineup"]
-  ].map(([file, label]) => ({ src: `assets/images/geometry/${file}`, label, group: "Collection development" }));
+  ].map(([file, label]) => ({ src: `assets/images/geometry/${file}`, label, group: "Collection Development" }));
 
   const neuroSequence = [
     ["01-concept-board.jpg", "Concept Board"], ["04-makara-texture-study.jpg", "Architectural Lace and Makara Texture Study"],
