@@ -6197,3 +6197,12 @@ dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar butto
 .site-header :is(.brand-name, .site-nav a, .site-nav .nav-contact span, .mobile-talk) {
   font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
 }
+
+/* Match the homepage category-label type in the work descriptions. */
+:is(#work, #practice) .section-heading > p,
+#featuredProjects .work-card > p,
+#professionalProjects .practice-card > p {
+  font-family: var(--body);
+  font-weight: 400;
+  letter-spacing: 0.9px;
+}
