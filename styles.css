@@ -4685,20 +4685,54 @@ dialog.lightbox[data-project="neuromagination"] .lightbox-figure figcaption { co
 }
 .fraga-lookbook { min-width: 0; }
 .fraga-lookbook-preview {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 31.5%) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  width: min(100%, 420px);
-  padding: 8px;
+  gap: clamp(16px, 2.4vw, 32px);
+  width: 100%;
+  padding: clamp(16px, 2vw, 24px);
   border: 1px solid rgba(255,255,255,.78);
-  border-radius: 16px;
-  background: rgba(255,255,255,.42);
+  border-radius: 24px;
+  background: rgba(255,255,255,.50);
   box-shadow: 0 10px 26px rgba(28,30,30,.05), inset 0 1px 0 #fff;
   color: var(--ink);
-  font: 500 18px/1.2 var(--display);
   text-decoration: none;
 }
-.fraga-lookbook-preview img { width: 32%; height: 72px; object-fit: cover; border-radius: 10px; }
+.fraga-lookbook-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.fraga-lookbook-copy { display: grid; gap: 5px; min-width: 0; }
+.fraga-lookbook-kicker {
+  color: #545f61;
+  font: 600 12px/1.3 var(--display);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.fraga-lookbook-title { font: 600 clamp(27px, 3.45vw, 42px)/1.08 var(--display); }
+.fraga-lookbook-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  justify-self: end;
+  min-height: 46px;
+  padding: 10px clamp(16px, 2vw, 28px);
+  border-radius: 999px;
+  background: #222524;
+  color: #fff;
+  font: 500 clamp(15px, 1.6vw, 20px)/1.2 var(--display);
+  white-space: nowrap;
+}
+.fraga-lookbook-preview:hover .fraga-lookbook-cta { background: #414847; }
+.fraga-lookbook-preview:focus-visible { outline: 2px solid #222524; outline-offset: 4px; }
+@media (max-width: 700px) {
+  .fraga-lookbook-preview { grid-template-columns: minmax(0, 1fr); gap: 15px; border-radius: 18px; }
+  .fraga-lookbook-cta { justify-self: start; }
+}
 .fraga-lookbook-actions { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
 .fraga-lookbook-actions .text-action { font-size: 10px; }
 @media (max-width: 760px) {
@@ -6233,18 +6267,6 @@ dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar butto
 .project-info-card--fraga {
   border-radius: 24px;
 }
-.fraga-lookbook-preview {
-  width: 100%;
-  min-height: clamp(145px, 22vw, 220px);
-  padding: clamp(12px, 2vw, 24px);
-}
-.fraga-lookbook-preview img {
-  flex: 0 0 auto;
-  width: clamp(96px, 24%, 240px);
-  height: auto;
-  max-height: 165px;
-  aspect-ratio: 16 / 10;
-}
 @media (min-width: 701px) {
   .project-gallery--fragaligence .fraga-sketch-window {
     width: 100%;
@@ -6256,7 +6278,6 @@ dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar butto
 }
 @media (max-width: 700px) {
   .project-info-card--fraga { border-radius: 18px; }
-  .fraga-lookbook-preview { min-height: 115px; }
   .project-gallery--fragaligence .fraga-sketch-tile .gallery-image {
     width: min(100%, 210px);
   }

@@ -382,9 +382,13 @@
     const lookbook = project === "fragaligence" && item.links?.find(link => link.external);
     const preview = lookbook ? `
       <section class="fraga-lookbook" aria-label="Fragaligence Lookbook">
-        <a class="fraga-lookbook-preview" href="${esc(lookbook.href)}" target="_blank" rel="noopener">
+        <a class="fraga-lookbook-preview" href="${esc(lookbook.href)}" target="_blank" rel="noopener" aria-label="Open the Fragaligence Interactive Lookbook">
           <img src="${esc(optimizedImageSrc(item.cover))}" alt="">
-          <span>Interactive Lookbook <span aria-hidden="true">↗</span></span>
+          <span class="fraga-lookbook-copy">
+            <span class="fraga-lookbook-kicker">Fragaligence</span>
+            <span class="fraga-lookbook-title">Interactive Lookbook</span>
+          </span>
+          <span class="fraga-lookbook-cta">Open Lookbook <span aria-hidden="true">↗</span></span>
         </a>
         <div class="fraga-lookbook-actions">${projectLinksList.filter(link => link.download).map(renderProjectLink).join("")}</div>
       </section>` : "";
