@@ -482,13 +482,15 @@
           const caption = project === "garment-design" ? apparelImageCaption(image) : project === "technical-development"
             ? technicalProductName(image)
             : (["garment-design", "textile-surface", "visual-communication"].includes(project) ? label.replace(`${group} / `, "") : label);
+          const neuroSketch = project === "neuromagination" && image.src.endsWith("/08-sketches.jpg");
+          const neuroShoot = project === "neuromagination" && group === "Fashion shoot";
           const modifiers = [];
           if (project === "geometry" && image.index === 0) modifiers.push("gallery-tile--lead");
           if (project === "geometry" && image.index === gallery.length - 1) modifiers.push("gallery-tile--final");
           if (project === "neuromagination" && image.index < 13) modifiers.push("gallery-tile--development");
           if (project === "neuromagination" && image.index >= 13) modifiers.push("gallery-tile--look");
           if (project === "neuromagination" && image.index === 8) modifiers.push("gallery-tile--lineup");
-          if (project === "neuromagination" && /thumbnail sketches/i.test(image.label || "")) modifiers.push("gallery-tile--thumbnail-sketches");
+          if (neuroSketch) modifiers.push("gallery-tile--thumbnail-sketches");
           if (project === "fragaligence" && group === "Portfolio pages") modifiers.push("gallery-tile--portfolio-page");
           if (project === "technical-development" && image.src.includes("source-pdf-pages/")) modifiers.push("gallery-tile--source-pdf");
           const apparel = project === "garment-design";
@@ -503,12 +505,15 @@
           const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
           const photo = `<img${imageClass} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
-          const art = image.src === campaignArtwork
-            ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
-            : photo;
+          let art = photo;
+          if (image.src === campaignArtwork) {
+            art = `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`;
+          } else if (neuroSketch) {
+            art = `<span class="neuro-sketch-crop neuro-sketch-crop--left">${photo}</span><span class="neuro-sketch-crop neuro-sketch-crop--right" aria-hidden="true"><img src="${esc(source)}" alt="" loading="${loading}" decoding="async" draggable="false"></span>`;
+          }
           const tileLabel = project === "technical-development" ? caption : imageLabel;
           const reveal = apparel ? "" : ` data-reveal style="${inlineStyle}"`;
-          const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}"${reveal} data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(tileLabel)}"><span class="gallery-image">${art}</span>${caption && !graphics ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;
+          const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}"${reveal} data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(tileLabel)}"><span class="gallery-image">${art}</span>${caption && !graphics && !neuroShoot ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;
           return tile;
         };
         if (graphics) {
@@ -1100,7 +1105,9 @@
         window.setTimeout(() => lightboxImage.classList.remove("is-changing"), 190);
       });
     }
-    $("#lightboxCaption").textContent = image.displayLabel || (project === "garment-design" ? apparelImageCaption(image) : image.label);
+    const viewerCaption = $("#lightboxCaption");
+    viewerCaption.hidden = project === "neuromagination" && image.group === "Fashion shoot";
+    viewerCaption.textContent = viewerCaption.hidden ? "" : image.displayLabel || (project === "garment-design" ? apparelImageCaption(image) : image.label);
     $("#lightboxCount").textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(gallery.length).padStart(2, "0")}`;
     if (!lightbox.open) {
       try {
