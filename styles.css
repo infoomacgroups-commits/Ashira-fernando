@@ -4680,10 +4680,10 @@ dialog.lightbox[data-project="neuromagination"] .lightbox-figure figcaption { co
 
 /* Fragaligence lookbook actions and portrait sketch previews. */
 .dialog-project-head--fraga {
-  grid-template-areas: "intro research" "summary research" "lookbook research";
-  grid-template-rows: auto auto 1fr;
+  grid-template-areas: "intro research" "summary research";
+  grid-template-rows: auto auto;
 }
-.fraga-lookbook { grid-area: lookbook; min-width: 0; }
+.fraga-lookbook { min-width: 0; }
 .fraga-lookbook-preview {
   display: flex;
   align-items: center;
@@ -4702,7 +4702,7 @@ dialog.lightbox[data-project="neuromagination"] .lightbox-figure figcaption { co
 .fraga-lookbook-actions { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
 .fraga-lookbook-actions .text-action { font-size: 10px; }
 @media (max-width: 760px) {
-  .dialog-project-head--fraga { grid-template-areas: "intro" "summary" "lookbook" "research"; }
+  .dialog-project-head--fraga { grid-template-areas: "intro" "summary" "research"; }
 }
 .project-gallery--fragaligence .fraga-sketch-grid { gap: clamp(10px, 1.2vw, 16px); }
 .project-gallery--fragaligence .fraga-sketch-tile { flex-basis: clamp(250px, 20vw, 310px); }
@@ -6205,4 +6205,34 @@ dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar butto
   font-family: var(--body);
   font-weight: 400;
   letter-spacing: 0.9px;
+}
+
+@media (min-width: 701px) {
+  .project-gallery--fragaligence .fraga-sketch-window {
+    width: 92%;
+    margin-inline: auto;
+  }
+}
+
+.lightbox-zoom-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.lightbox-toolbar .lightbox-zoom-step {
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  font: 500 17px/1 var(--display);
+}
+.lightbox-toolbar .lightbox-zoom-step:disabled { opacity: 0.45; cursor: default; }
+.lightbox-toolbar #lightboxZoom { white-space: nowrap; min-height: 36px; }
+@media (max-width: 600px) {
+  .lightbox-toolbar { gap: 6px; padding-inline: 10px; }
+  .lightbox-zoom-controls { gap: 4px; }
+  .lightbox-toolbar .lightbox-zoom-step,
+  .lightbox-toolbar #lightboxZoom { min-height: 44px; }
 }

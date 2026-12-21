@@ -388,7 +388,7 @@
       </section>` : "";
     const projectLinks = !lookbook && !artworkSections && linkHtml ? `<div class="dialog-links">${linkHtml}</div>` : "";
     const artworkDownload = artworkSections && linkHtml ? `<div class="dialog-links graphic-download">${linkHtml}</div>` : "";
-    projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle"${project === "technical-development" ? ' class="technical-project-title" data-no-letter-motion' : ""}>${project === "technical-development" ? "Apparel CAD &amp; <span>Technical Development</span>" : esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${preview}${researchNote}</header>${projectLinks}${projectInfo}<div class="project-gallery project-gallery--${esc(project)}"></div>${artworkDownload}${projectFooter}`;
+    projectContent.innerHTML = `<header class="dialog-project-head${project === "fragaligence" ? " dialog-project-head--fraga" : ""}"><div><span class="section-kicker">${esc(item.category)}</span><h2 id="dialogTitle"${project === "technical-development" ? ' class="technical-project-title" data-no-letter-motion' : ""}>${project === "technical-development" ? "Apparel CAD &amp; <span>Technical Development</span>" : esc(item.title)}</h2></div><p>${esc(item.summary || item.description)}</p>${researchNote}</header>${projectLinks}${projectInfo}${preview}<div class="project-gallery project-gallery--${esc(project)}"></div>${artworkDownload}${projectFooter}`;
     const grid = $(".project-gallery", projectContent);
     const storyStages = [
       ["Inspiration", "Kintsugi, imperfect emotions and the starting point of the collection."],
@@ -1150,6 +1150,10 @@
   lightbox.addEventListener("cancel", (event) => { event.preventDefault(); dismissLightbox(); });
   $(".lightbox-prev").addEventListener("click", () => showImage(activeIndex - 1));
   $(".lightbox-next").addEventListener("click", () => showImage(activeIndex + 1));
+  const maxLightboxZoom = 10;
+  const zoomControl = $("#lightboxZoom");
+  const zoomOut = $("#lightboxZoomOut");
+  const zoomIn = $("#lightboxZoomIn");
   let lightboxZoomScale = 1;
   let lightboxPan = { x: 0, y: 0 };
   let lightboxPanStart = null;
@@ -1157,8 +1161,7 @@
   let imageClickTimer = null;
   function applyImageZoom(scale) {
     const image = $("#lightboxImage");
-    const control = $("#lightboxZoom");
-    lightboxZoomScale = Math.max(1, Math.min(4, scale));
+    lightboxZoomScale = Math.max(1, Math.min(maxLightboxZoom, scale));
     const frame = image.parentElement;
     const limitX = Math.max(0, (image.clientWidth * lightboxZoomScale - frame.clientWidth) / 2);
     const limitY = Math.max(0, (image.clientHeight * lightboxZoomScale - frame.clientHeight) / 2);
@@ -1168,8 +1171,11 @@
     image.style.setProperty("--lightbox-pan-x", `${lightboxPan.x}px`);
     image.style.setProperty("--lightbox-pan-y", `${lightboxPan.y}px`);
     image.classList.toggle("is-zoomed", lightboxZoomScale > 1);
-    control.setAttribute("aria-pressed", String(lightboxZoomScale > 1));
-    control.textContent = lightboxZoomScale > 1 ? `Zoom ${Math.round(lightboxZoomScale * 100)}%` : "Zoom";
+    const zoomed = lightboxZoomScale > 1;
+    zoomControl.setAttribute("aria-pressed", String(zoomed));
+    zoomControl.textContent = zoomed ? `Zoom ${Math.round(lightboxZoomScale * 100)}%` : "Zoom";
+    zoomOut.disabled = !zoomed;
+    zoomIn.disabled = lightboxZoomScale >= maxLightboxZoom;
   }
   function setImageZoom(zoomed) {
     applyImageZoom(zoomed ? 2 : 1);
@@ -1225,28 +1231,33 @@
   };
   lightboxImage.addEventListener("pointerup", endLightboxPan);
   lightboxImage.addEventListener("pointercancel", endLightboxPan);
-  const zoomControl = $("#lightboxZoom");
-  const toggleZoomFromControl = () => {
-    window.clearTimeout(imageClickTimer);
-    toggleImageZoom();
-  };
-  zoomControl.addEventListener("click", toggleZoomFromControl);
-  // A tap immediately after panning may not generate a synthetic click.
-  let zoomTapStart = null;
-  zoomControl.addEventListener("touchstart", (event) => {
-    zoomTapStart = event.touches.length === 1 ? event.changedTouches[0] : null;
-  }, { passive: true });
-  zoomControl.addEventListener("touchcancel", () => { zoomTapStart = null; });
-  zoomControl.addEventListener("touchend", (event) => {
-    const start = zoomTapStart;
-    const end = event.changedTouches[0];
-    zoomTapStart = null;
-    if (!start || !end || start.identifier !== end.identifier || event.touches.length) return;
-    if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 10) return;
-    if (!zoomControl.contains(document.elementFromPoint(end.clientX, end.clientY))) return;
-    event.preventDefault();
-    toggleZoomFromControl();
-  }, { passive: false });
+  function bindZoomControl(button, action) {
+    const activate = () => {
+      if (button.disabled) return;
+      window.clearTimeout(imageClickTimer);
+      action();
+    };
+    button.addEventListener("click", activate);
+    // A tap immediately after panning may not generate a synthetic click.
+    let tapStart = null;
+    button.addEventListener("touchstart", (event) => {
+      tapStart = event.touches.length === 1 ? event.changedTouches[0] : null;
+    }, { passive: true });
+    button.addEventListener("touchcancel", () => { tapStart = null; });
+    button.addEventListener("touchend", (event) => {
+      const start = tapStart;
+      const end = event.changedTouches[0];
+      tapStart = null;
+      if (!start || !end || start.identifier !== end.identifier || event.touches.length) return;
+      if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 10) return;
+      if (!button.contains(document.elementFromPoint(end.clientX, end.clientY))) return;
+      event.preventDefault();
+      activate();
+    }, { passive: false });
+  }
+  bindZoomControl(zoomControl, toggleImageZoom);
+  bindZoomControl(zoomOut, () => applyImageZoom(Math.ceil(lightboxZoomScale) - 1));
+  bindZoomControl(zoomIn, () => applyImageZoom(Math.floor(lightboxZoomScale) + 1));
   lightboxImage.addEventListener("click", (event) => {
     if (suppressImageClick) { event.preventDefault(); suppressImageClick = false; return; }
     window.clearTimeout(imageClickTimer);
