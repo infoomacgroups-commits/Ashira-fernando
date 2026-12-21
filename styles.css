@@ -6192,3 +6192,15 @@ dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar butto
   outline: 2px solid #202321;
   outline-offset: 3px;
 }
+
+/* Restore the earlier Manrope face in the header and homepage descriptions. */
+.site-header :is(.brand-name, .site-nav a, .site-nav .nav-contact span, .mobile-talk),
+body[data-page-view="home"] :is(
+  .hero-summary,
+  .section-heading > p,
+  .work-card p,
+  .practice-card p,
+  .lookbook-description
+) {
+  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+}
