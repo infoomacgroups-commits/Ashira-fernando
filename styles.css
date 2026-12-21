@@ -4580,44 +4580,25 @@ body:is([data-page-view="academic"],[data-page-view="professional"]) .work-index
   .fraga-sketch-tile .gallery-image { width: min(100%, 300px); }
 }
 
-/* Stack the left and right sections of the sketch sheet in the preview.
-   The image viewer continues to show the complete original sheet. */
+/* Show the full width of the sketch artwork, with the paper margins trimmed
+   from the preview only. The viewer uses the original sheet. */
 .project-gallery--neuromagination .gallery-tile--thumbnail-sketches {
   grid-column: 1 / -1 !important;
-  width: min(100%, 400px);
-  justify-self: center;
+  width: 100%;
 }
 .project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-}
-.neuro-sketch-crop {
   position: relative;
-  display: block;
   width: 100%;
-  aspect-ratio: 530 / 380;
-  overflow: hidden;
+  aspect-ratio: 1000 / 390;
 }
-.neuro-sketch-crop--left {
-  width: 88.68%;
-  aspect-ratio: 470 / 372;
-}
-.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .neuro-sketch-crop img {
+.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-image img {
   position: absolute;
-  top: -37.9%;
-  right: 0;
-  width: 188.68%;
+  top: -36.9%;
+  left: 0;
+  width: 100%;
   height: auto;
-  max-width: none;
   max-height: none;
   border-radius: 0;
-}
-.project-gallery--neuromagination .gallery-tile--thumbnail-sketches .neuro-sketch-crop--left img {
-  top: -38.7%;
-  left: 0;
-  right: auto;
-  width: 212.77%;
 }
 .project-gallery--neuromagination .gallery-tile--thumbnail-sketches .gallery-caption { text-align: center; }
 .project-gallery--fragaligence .fraga-sketch-panel {

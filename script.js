@@ -505,12 +505,9 @@
           const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
           const photo = `<img${imageClass} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
-          let art = photo;
-          if (image.src === campaignArtwork) {
-            art = `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`;
-          } else if (neuroSketch) {
-            art = `<span class="neuro-sketch-crop neuro-sketch-crop--left">${photo}</span><span class="neuro-sketch-crop neuro-sketch-crop--right" aria-hidden="true"><img src="${esc(source)}" alt="" loading="${loading}" decoding="async" draggable="false"></span>`;
-          }
+          const art = image.src === campaignArtwork
+            ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
+            : photo;
           const tileLabel = project === "technical-development" ? caption : imageLabel;
           const reveal = apparel ? "" : ` data-reveal style="${inlineStyle}"`;
           const tile = `<button type="button" class="gallery-tile ${modifiers.join(" ")}"${reveal} data-image-index="${image.index}" aria-haspopup="dialog" aria-label="View ${esc(tileLabel)}"><span class="gallery-image">${art}</span>${caption && !graphics && !neuroShoot ? `<span class="gallery-caption">${esc(caption)}</span>` : ""}</button>`;

@@ -29,8 +29,8 @@
   ].map(([file, label]) => ({ src: `assets/images/geometry/${file}`, label, group: "Collection development" }));
 
   const neuroSequence = [
-    ["01-concept-board.jpg", "Concept Board"], ["02-makara-motif-extraction.jpg", "Makara Motif Extraction"],
-    ["03-material-direction.jpg", "Material Direction"], ["04-makara-texture-study.jpg", "Architectural Lace and Makara Texture Study"],
+    ["01-concept-board.jpg", "Concept Board"], ["04-makara-texture-study.jpg", "Architectural Lace and Makara Texture Study"],
+    ["02-makara-motif-extraction.jpg", "Makara Motif Extraction"], ["03-material-direction.jpg", "Material Direction"],
     ["05-makara-pattern.jpg", "Makara Tail-Inspired Organic Pattern"], ["06-fabric-manipulation.jpg", "Fabric Manipulation Moodboard"],
     ["07-fabric-experiments.jpg", "Fashion Fabric Experimentation"], ["08-sketches.jpg", "Thumbnail Sketches"],
     ["09-collection-lineup.jpg", "Range Board"], ["10-development-board.jpg", "Collection Development"],
