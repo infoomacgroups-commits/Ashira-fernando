@@ -6297,3 +6297,18 @@ dialog.lightbox[data-project="neuromagination"] .lightbox-figure:has(#lightboxCa
   grid-template-rows: minmax(0, 1fr);
   gap: 0;
 }
+
+.hero-editorial .hero-summary {
+  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+}
+
+.technical-lightbox-measurements {
+  padding: 0 12px;
+  border: 1px solid rgba(71, 76, 75, .14);
+  border-radius: 12px;
+}
+
+.technical-lightbox-measurements[hidden] { display: none; }
+.technical-lightbox-measurements > div:last-child { border-bottom: 0; }
+
+dialog.lightbox--apparel-detail img.apparel-dark-cutout { mix-blend-mode: multiply; }

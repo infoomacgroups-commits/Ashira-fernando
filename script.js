@@ -31,6 +31,7 @@
   const technicalTitle = $("#technicalLightboxTitle");
   const technicalDescription = $("#technicalLightboxDescription");
   const technicalFacts = $("#technicalLightboxFacts");
+  const technicalMeasurements = $("#technicalLightboxMeasurements");
   let gallery = [];
   let activeIndex = 0;
   let lastTrigger = null;
@@ -203,7 +204,17 @@
     [9, "Shirts & Tops"],
     [7, "Jackets"], [8, "Jackets"], [11, "Jackets"], [12, "Jackets"]
   ]);
-  const normalizeTechnicalGallery = (images) => images.filter(({ src }) => !src.endsWith("/jeans-and-pants-mid-waist-capri-jeans-2.webp")).map((image) => {
+  const revisedTechnicalArtwork = new Map([
+    ["jeans-and-pants-mid-waist-capri-jeans-1.webp", "source-pdf-pages/revised/mid-waist-capri-technical-drawing.png"],
+    ["jeans-and-pants-the-jordyn-capri-jean-1.webp", "source-pdf-pages/revised/capri-technical-drawing.png"],
+    ["jeans-and-pants-crop-wide-leg.jpg", "revised/crop-wide-technical-drawing.png"],
+    ["jeans-and-pants-new-zb-wide-leg--4-1.webp", "source-pdf-pages/revised/wide-leg-with-frayed-hem.png"]
+  ]);
+  const redundantTechnicalPages = new Set([
+    "jeans-and-pants-mid-waist-capri-jeans-2.webp",
+    "jeans-and-pants-new-zb-wide-leg--4-2.webp"
+  ]);
+  const normalizeTechnicalGallery = (images) => images.filter(({ src }) => !redundantTechnicalPages.has(src.split("/").at(-1))).map((image) => {
     const source = String(image.src || "").toLowerCase();
     const label = String(image.label || "").toLowerCase().replace(/\s+/g, " ");
     const originalGroup = String(image.group || "");
@@ -224,7 +235,7 @@
       else if (/new zb shorts/.test(clean)) product = "Shorts";
       else if (/new zb wide leg/.test(clean)) product = "Wide Leg with Frayed Hem";
       else if (/red kick flare/.test(clean)) product = "High-Rise Belted Kick Flare";
-      else if (/jordyn capri/.test(clean)) product = "Capri Jean";
+      else if (/jordyn capri/.test(clean)) product = "Mid-Waist Capri Jean";
       else product = apparelTitleCase(clean) || "Pants CAD";
     } else if (originalGroup === "Legging and Vest") {
       section = "Legging & Vest Tech Pack";
@@ -234,10 +245,12 @@
       product = denimProducts.get(technicalSourcePage(image)) || "Denim Development Sheets";
     } else if (originalGroup === "Cycling Jersey") {
       section = "Cycling Jersey";
-      product = /technical drawing/.test(label) ? "Technical Drawing" : "Jersey Design";
+      product = "Jersey Design";
     }
-    const base = { ...image, sourceGroup: originalGroup, group: section, technicalProduct: product };
-    return base;
+    const replacement = revisedTechnicalArtwork.get(source.split("/").at(-1));
+    const src = replacement ? "assets/work/technical-development/" + replacement : image.src;
+    const technicalView = /jordyn capri/.test(label) ? "Capri Jean" : product;
+    return { ...image, src, sourceGroup: originalGroup, group: section, technicalProduct: product, technicalView };
   }).sort((a, b) => {
     const sectionDelta = technicalSectionOrder.indexOf(a.group) - technicalSectionOrder.indexOf(b.group);
     if (sectionDelta) return sectionDelta;
@@ -245,12 +258,14 @@
       "Tommy Hilfiger · Casualwear": ["Collection Overview", "Corset Top", "T-Shirt"],
       "Tommy Hilfiger · Sportswear": ["Collection Overview", "Legging", "Swimwear"],
       "Legging & Vest Tech Pack": ["Legging", "Vest"],
-      "Jeans & Pants": ["Shorts", "Mid-Waist Capri Jean", "Capri Jean", "Crop Wide", "Wide Leg with Frayed Hem", "High-Rise Belted Kick Flare"],
-      "Denim Design": ["Jumpsuits & Dungarees", "Pants", "Shirts & Tops", "Jackets"],
-      "Cycling Jersey": ["Technical Drawing", "Jersey Design"]
+      "Jeans & Pants": ["Shorts", "Mid-Waist Capri Jean", "Crop Wide", "Wide Leg with Frayed Hem", "High-Rise Belted Kick Flare"],
+      "Denim Design": ["Jumpsuits & Dungarees", "Pants", "Shirts & Tops", "Jackets"]
     }[a.group] || [];
     const productDelta = productOrder.indexOf(a.technicalProduct) - productOrder.indexOf(b.technicalProduct);
     if (productDelta) return productDelta;
+    if (a.technicalProduct === "Mid-Waist Capri Jean" && a.technicalView !== b.technicalView) {
+      return Number(a.technicalView === "Capri Jean") - Number(b.technicalView === "Capri Jean");
+    }
     if (a.group === "Denim Design" && a.technicalProduct === "Pants") {
       const pantsOrder = [2, 4, 6, 5, 13, 15];
       return pantsOrder.indexOf(technicalSourcePage(a)) - pantsOrder.indexOf(technicalSourcePage(b));
@@ -260,26 +275,31 @@
   const technicalProductName = (image) => image.technicalProduct || (String(image.label || "").split("/").at(-1).trim() || "Apparel CAD Sheet");
   const technicalImageCaption = (image) => {
     if (image.technicalProduct === "Collection Overview") return /artboard/i.test(image.label) ? "Development Board" : "Collection Overview";
-    if (image.technicalProduct === "Technical Drawing") return "Technical Drawing";
-    if (image.technicalProduct === "Jersey Design") return "Design View";
+    if (image.group === "Denim Design" ||
+        (image.group === "Jeans & Pants" && ["Shorts", "Mid-Waist Capri Jean", "Crop Wide"].includes(image.technicalProduct))) return "Technical Drawing";
+    if (image.technicalProduct === "Jersey Design") return /technical drawing/i.test(image.label) ? "Technical Drawing" : "Design View";
     if (image.src.includes("source-pdf-pages/")) return "Specification Sheet";
     if (/artboard/i.test(image.label)) return "Development Board";
     return "Development Sheet";
   };
   const technicalImageDetails = (image) => {
     const group = image.group;
-    const product = technicalProductName(image);
+    const product = image.technicalView || technicalProductName(image);
+    const focus = image.technicalFocus || technicalImageCaption(image);
     const copy = {
-      "Denim Design": "Denim CAD development sheet. Use Zoom to read the garment drawings, construction notes and callouts in the original artwork.",
-      "Jeans & Pants": `${product} development sheet. Review the proportions, technical flats and specification notes at full size.`,
+      "Denim Design": "Denim CAD technical drawing. Use Zoom to read the garment drawings, construction notes and callouts in the original artwork.",
+      "Jeans & Pants": `${product} ${focus === "Technical Drawing" ? "technical drawing" : "development sheet"}. Review the proportions, technical flats and specification notes at full size.`,
       "Tommy Hilfiger · Casualwear": `${product} from the Tommy Hilfiger casualwear development set. The full sheet keeps its original drawings and callouts readable.`,
       "Tommy Hilfiger · Sportswear": `${product} from the Tommy Hilfiger sportswear development set. Open the full sheet to inspect its technical drawings and notes.`,
       "Legging & Vest Tech Pack": `${product} technical-pack page. The original sheet contains the garment views and development annotations.`,
       "Cycling Jersey": `${product} reference from the cycling jersey development set. Open the full image to inspect its drawing and details.`
     };
     const brand = group.startsWith("Tommy Hilfiger") ? "Tommy Hilfiger" : group;
-    const focus = image.technicalFocus || technicalImageCaption(image);
-    return { title: product, description: copy[group] || "Technical apparel development drawing and notes.", facts: [["Project", brand], ["Garment", product], ["View", focus]] };
+    const measurements = product === "High-Rise Belted Kick Flare"
+      ? [["FR", "11.5"], ["Leg Open", "16"], ["Inseam", "24.5"]]
+      : [];
+    return { title: product, description: copy[group] || "Technical apparel development drawing and notes.",
+      facts: [["Project", brand], ["Garment", product], ["View", focus]], measurements };
   };
 
   featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(optimizedImageSrc(p.cover))}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
@@ -374,7 +394,7 @@
       image.index = index;
       if (project === "technical-development") {
         image.technicalFocus = technicalImageCaption(image);
-        image.displayLabel = `${technicalProductName(image)} · ${image.technicalFocus}`;
+        image.displayLabel = `${image.technicalView || technicalProductName(image)} · ${image.technicalFocus}`;
       }
     });
     const renderProjectLink = (link) => `<a class="text-action" href="${esc(link.href)}" ${link.external ? 'target="_blank" rel="noopener"' : ""} ${link.download ? "download" : ""}>${esc(link.label)} <span aria-hidden="true">${link.download ? "↓" : "↗"}</span></a>`;
@@ -484,7 +504,7 @@
         const renderTile = (image, localIndex = 0) => {
           const label = image.label || image.src.split("/").pop().replace(/\.[^.]+$/, "");
           const caption = project === "garment-design" ? apparelImageCaption(image) : project === "technical-development"
-            ? technicalProductName(image)
+            ? image.technicalView || technicalProductName(image)
             : (["garment-design", "textile-surface", "visual-communication"].includes(project) ? label.replace(`${group} / `, "") : label);
           const neuroSketch = project === "neuromagination" && image.src.endsWith("/08-sketches.jpg");
           const neuroShoot = project === "neuromagination" && group === "Fashion shoot";
@@ -1002,13 +1022,13 @@
     })).then((blob) => blob ? URL.createObjectURL(blob) : null).catch(() => createApparelCutoutOnMainThread(image, knownWhiteBackdrop));
   }
 
-  async function prepareApparelImage(image) {
+  async function prepareApparelImage(image, knownWhiteBackdrop = false) {
     if (!image.naturalWidth || image.src.startsWith("blob:")) return;
     const source = image.src;
     try {
       if (!apparelCutouts.has(source)) {
         const pocketSample = /textile-surface\/embroidery-pocket-embroideries-closeup-sample\.jpg(?:\.webp)?$/i.test(source);
-        apparelCutouts.set(source, createApparelCutout(image, pocketSample));
+        apparelCutouts.set(source, createApparelCutout(image, knownWhiteBackdrop || pocketSample));
       }
       const cutout = await apparelCutouts.get(source);
       if (cutout && image.src === source && image.isConnected) {
@@ -1038,9 +1058,14 @@
       const details = technicalImageDetails(image);
       technicalTitle.textContent = details.title;
       technicalDescription.textContent = details.description;
-      technicalFacts.innerHTML = details.facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+      const factRows = (facts) => facts.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("");
+      technicalFacts.innerHTML = factRows(details.facts);
+      technicalMeasurements.innerHTML = factRows(details.measurements);
+      technicalMeasurements.hidden = !details.measurements.length;
     } else {
       technicalFacts.replaceChildren();
+      technicalMeasurements.replaceChildren();
+      technicalMeasurements.hidden = true;
     }
     const apparel = project === "garment-design";
     lightbox.classList.toggle("lightbox--apparel-detail", apparel);
@@ -1090,7 +1115,9 @@
     };
     const neutralBackdrop = project === "textile-surface" || (project === "visual-communication" && image.group === "Bag Technical Drawings");
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
-    lightboxImage.onload = neutralBackdrop ? () => prepareApparelImage(lightboxImage) : null;
+    const darkGarment = apparel && /black-velvet-gown-(?:full|neckline|cuff)|pant-and-dress-gray-wide-leg-dress-pants|modest-wear-(?:black-velvet-gown|pant-and-dress)-image/.test(image.src);
+    lightboxImage.classList.toggle("apparel-dark-cutout", darkGarment);
+    lightboxImage.onload = neutralBackdrop || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
     if (!apparel) {
       requestAnimationFrame(() => {
