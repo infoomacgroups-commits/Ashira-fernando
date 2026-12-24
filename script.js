@@ -520,7 +520,16 @@
           const apparel = project === "garment-design";
           if (apparel) modifiers.push("apparel-product-tile");
           const neutralBackdrop = textile || (graphics && group === "Bag Technical Drawings");
-          const imageClass = neutralBackdrop ? ' class="neutral-backdrop-candidate"' : "";
+          const apparelGalleryCutout = apparel && /black-velvet-gown|pant-and-dress/.test(image.src);
+          const artworkMask = project === "technical-development" && /capri-technical-drawing|red-kick-flare/.test(image.src)
+            ? image.src.includes("capri-technical-drawing") ? "capri-artifact-mask" : "kick-flare-title-mask"
+            : "";
+          const imageClass = [
+            neutralBackdrop || apparelGalleryCutout ? "neutral-backdrop-candidate" : "",
+            apparelGalleryCutout ? "apparel-gallery-cutout" : "",
+            artworkMask
+          ].filter(Boolean).join(" ");
+          const imageAttribute = imageClass ? ` class="${imageClass}"` : "";
           const loading = image.index < (project === "geometry" || project === "neuromagination" ? 3 : 2) ? "eager" : "lazy";
           const inlineStyle = project === "technical-development"
             ? `--reveal-index:${localIndex % 18};--masonry-rotate:${masonryRotations[localIndex % masonryRotations.length]}deg`
@@ -528,7 +537,7 @@
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
           const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
-          const photo = `<img${imageClass} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
+          const photo = `<img${imageAttribute} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = image.src === campaignArtwork
             ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
             : photo;
@@ -1039,7 +1048,7 @@
     }
   }
   projectContent.addEventListener("load", (event) => {
-    if (event.target.matches?.("img.neutral-backdrop-candidate")) prepareApparelImage(event.target);
+    if (event.target.matches?.("img.neutral-backdrop-candidate")) prepareApparelImage(event.target, event.target.classList.contains("apparel-gallery-cutout"));
   }, true);
 
   function showImage(index, fromHistory = false) {
@@ -1117,6 +1126,8 @@
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
     const darkGarment = apparel && /black-velvet-gown-(?:full|neckline|cuff)|pant-and-dress-gray-wide-leg-dress-pants|modest-wear-(?:black-velvet-gown|pant-and-dress)-image/.test(image.src);
     lightboxImage.classList.toggle("apparel-dark-cutout", darkGarment);
+    lightboxImage.classList.toggle("capri-artifact-mask", technical && image.src.includes("capri-technical-drawing"));
+    lightboxImage.classList.toggle("kick-flare-title-mask", technical && image.technicalProduct === "High-Rise Belted Kick Flare");
     lightboxImage.onload = neutralBackdrop || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
     if (!apparel) {

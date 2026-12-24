@@ -6312,3 +6312,8 @@ dialog.lightbox[data-project="neuromagination"] .lightbox-figure:has(#lightboxCa
 .technical-lightbox-measurements > div:last-child { border-bottom: 0; }
 
 dialog.lightbox--apparel-detail img.apparel-dark-cutout { mix-blend-mode: multiply; }
+
+.project-gallery--garment-design .apparel-product-tile:has(img.apparel-gallery-cutout) .gallery-image { background: #d4dadb; }
+.project-gallery--garment-design img.apparel-gallery-cutout { mix-blend-mode: multiply; }
+.capri-artifact-mask { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0h1000v1000H0z'/%3E%3Cpath fill='black' d='M296 50h50v60h-50z'/%3E%3C/svg%3E"); mask-size: 100% 100%; }
+.kick-flare-title-mask { mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0h1000v1000H0z'/%3E%3Cpath fill='black' d='M0 0h465v138H0z'/%3E%3C/svg%3E"); mask-size: 100% 100%; }
