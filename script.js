@@ -43,6 +43,35 @@
   let stopFragaContentSwitch = () => {};
   let stopFragaSketchMotion = () => {};
   let stopTextileMotion = () => {};
+  const textileAlphaMasks = new Set([
+      "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
+      "appliques-denims-plus-medium-wash-heart-applique-bootcut-bootcut-applique.jpg",
+      "embroidery-bohemian-flat-lay.jpg",
+      "embroidery-bohemian-image.jpg",
+      "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
+      "embroidery-bow-and-heart-combo-embroidery-artwork-2.jpg",
+      "embroidery-chain-embroidery-1.jpg",
+      "embroidery-chain-embroidery-2.jpg",
+      "embroidery-chain-embroidery-3.jpg",
+      "embroidery-chain-embroidery-chain-embroidery-1.jpg",
+      "embroidery-chain-embroidery-chain-embroidery-2jpg.jpg",
+      "embroidery-chain-embroidery-chain-embroidery3.jpg",
+      "embroidery-flower-and-stem-image.jpg",
+      "embroidery-oak-leaf-back3d.jpg",
+      "embroidery-oak-leaf-front-3d.jpg",
+      "embroidery-oak-leaf-img-6165.jpeg",
+      "embroidery-oak-leaf-img-6169.jpeg",
+      "embroidery-pocket-embroideries-back-plus.jpg",
+      "embroidery-pocket-embroideries-hypertwill-back.jpg",
+      "embroidery-pocket-embroideries-hypertwill-front.jpg",
+      "embroidery-stumpwork-embroidery-bootcut-sample.jpeg",
+      "embroidery-tiny-flowers-img-6152.jpeg",
+      "embroidery-tiny-flowers-img-6154.jpeg"
+  ]);
+  const textileMaskFor = (image) => {
+    const fileName = image.src.split("/").at(-1);
+    return textileAlphaMasks.has(fileName) ? "assets/work/textile-surface/masks/" + fileName.replace(/\.[^.]+$/, ".mask.png") : "";
+  };
   const textileModelViews = new Set([
     "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
     "appliques-denims-plus-medium-wash-heart-applique-bootcut-bootcut-applique.jpg",
@@ -519,8 +548,9 @@
           if (project === "technical-development" && image.src.includes("source-pdf-pages/")) modifiers.push("gallery-tile--source-pdf");
           const apparel = project === "garment-design";
           if (apparel) modifiers.push("apparel-product-tile");
-          const preserveFabricBackground = textile && image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
-          const neutralBackdrop = (textile && !preserveFabricBackground) || (graphics && group === "Bag Technical Drawings");
+          const preserveFabricBackground = textile && (image.src.includes("embroidery-see-you-soon-on-fabric.jpg") || group === "Textile Repeat Patterns");
+          const textileMask = textile ? textileMaskFor(image) : "";
+          const neutralBackdrop = (textile && !preserveFabricBackground && !textileMask) || (graphics && group === "Bag Technical Drawings");
           const apparelGalleryCutout = apparel && /black-velvet-gown|pant-and-dress/.test(image.src);
           const artworkMask = project === "technical-development" && /capri-technical-drawing|red-kick-flare/.test(image.src)
             ? image.src.includes("capri-technical-drawing") ? "capri-artifact-mask" : "kick-flare-title-mask"
@@ -528,7 +558,8 @@
           const imageClass = [
             neutralBackdrop || apparelGalleryCutout ? "neutral-backdrop-candidate" : "",
             apparelGalleryCutout ? "apparel-gallery-cutout" : "",
-            artworkMask
+            artworkMask,
+            textileMask ? "textile-masked" : ""
           ].filter(Boolean).join(" ");
           const imageAttribute = imageClass ? ` class="${imageClass}"` : "";
           const loading = image.index < (project === "geometry" || project === "neuromagination" ? 3 : 2) ? "eager" : "lazy";
@@ -538,7 +569,8 @@
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
           const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
-          const photo = `<img${imageAttribute} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
+          const maskStyle = textileMask ? ' style="--textile-mask:url(' + esc(textileMask) + ')"' : "";
+          const photo = `<img${imageAttribute} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute}${maskStyle} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = image.src === campaignArtwork
             ? `<picture><source media="${campaignMedia}" srcset="${optimizedImageSrc(campaignLandscape)}">${photo}</picture>`
             : photo;
@@ -1128,14 +1160,19 @@
       if (imageSourceIndex < imageSources.length) lightboxImage.src = imageSources[imageSourceIndex];
       else lightboxImage.onerror = null;
     };
-    const textileCutout = project === "textile-surface" && !image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
-    const neutralBackdrop = textileCutout || (project === "visual-communication" && image.group === "Bag Technical Drawings");
+    const textileMask = project === "textile-surface" ? textileMaskFor(image) : "";
+    const textileArtwork = project === "textile-surface" && image.group !== "Textile Repeat Patterns" && !image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
+    const textileCutout = textileArtwork && !textileMask;
+    const neutralBackdrop = textileArtwork || (project === "visual-communication" && image.group === "Bag Technical Drawings");
+    lightboxImage.classList.toggle("textile-masked", Boolean(textileMask));
+    if (textileMask) lightboxImage.style.setProperty("--textile-mask", 'url("'+textileMask+'")');
+    else lightboxImage.style.removeProperty("--textile-mask");
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
     const darkGarment = apparel && /black-velvet-gown-(?:full|neckline|cuff)|pant-and-dress-gray-wide-leg-dress-pants|modest-wear-(?:black-velvet-gown|pant-and-dress)-image/.test(image.src);
     lightboxImage.classList.toggle("apparel-dark-cutout", darkGarment);
     lightboxImage.classList.toggle("capri-artifact-mask", technical && image.src.includes("capri-technical-drawing"));
     lightboxImage.classList.toggle("kick-flare-title-mask", technical && image.technicalProduct === "High-Rise Belted Kick Flare");
-    lightboxImage.onload = neutralBackdrop || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment || textileCutout) : null;
+    lightboxImage.onload = (neutralBackdrop && !textileMask) || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment || textileCutout) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
     if (!apparel) {
       requestAnimationFrame(() => {
