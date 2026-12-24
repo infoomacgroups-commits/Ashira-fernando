@@ -519,7 +519,8 @@
           if (project === "technical-development" && image.src.includes("source-pdf-pages/")) modifiers.push("gallery-tile--source-pdf");
           const apparel = project === "garment-design";
           if (apparel) modifiers.push("apparel-product-tile");
-          const neutralBackdrop = textile || (graphics && group === "Bag Technical Drawings");
+          const preserveFabricBackground = textile && image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
+          const neutralBackdrop = (textile && !preserveFabricBackground) || (graphics && group === "Bag Technical Drawings");
           const apparelGalleryCutout = apparel && /black-velvet-gown|pant-and-dress/.test(image.src);
           const artworkMask = project === "technical-development" && /capri-technical-drawing|red-kick-flare/.test(image.src)
             ? image.src.includes("capri-technical-drawing") ? "capri-artifact-mask" : "kick-flare-title-mask"
@@ -788,18 +789,21 @@
   function initTextileMotion() {
     const gallery = projectContent.querySelector(".project-gallery");
     const sections = [...gallery.querySelectorAll(".gallery-section")];
-    const slides = [];
-    for (const section of sections) {
-      const heading = section.querySelector("h3").textContent;
-      const description = section.querySelector(".gallery-section-head p")?.textContent || "";
-      for (const tile of section.querySelectorAll(".gallery-tile")) slides.push({tile, heading, description, ratio:Number(tile.querySelector("img")?.dataset.aspectRatio) || 1});
-    }
+    const cleanups = sections.map(initTextileSectionMotion);
+    return () => cleanups.forEach(cleanup => cleanup());
+  }
+  function initTextileSectionMotion(section) {
+    const sectionHeading = section.querySelector("h3").textContent;
+    const description = section.querySelector(".gallery-section-head p")?.textContent || "";
+    const slides = [...section.querySelectorAll(".gallery-tile")].map(tile => ({
+      tile, ratio: Number(tile.querySelector("img")?.dataset.aspectRatio) || 1
+    }));
     if (!slides.length) return () => {};
-    gallery.innerHTML = `<div class="textile-story"><div class="textile-stage">
+    section.innerHTML = `<div class="textile-story"><div class="textile-stage">
       <header><h3></h3><p></p></header><div class="textile-window"><div class="textile-track"></div></div>
       <div class="textile-controls"><button type="button" aria-label="Previous textile image">‹</button><span></span><button type="button" aria-label="Next textile image">›</button></div>
       </div></div>`;
-    const story = gallery.firstElementChild;
+    const story = section.firstElementChild;
     const stage = story.firstElementChild;
     const track = stage.querySelector(".textile-track");
     const [previous, next] = stage.querySelectorAll(".textile-controls button");
@@ -818,9 +822,9 @@
       if (index === active) return;
       active = index;
       const heading = stage.querySelector("h3");
-      if (window.setPortfolioHeadingText) window.setPortfolioHeadingText(heading, slides[index].heading);
-      else heading.textContent = slides[index].heading;
-      stage.querySelector("header p").textContent = slides[index].description;
+      if (window.setPortfolioHeadingText) window.setPortfolioHeadingText(heading, sectionHeading);
+      else heading.textContent = sectionHeading;
+      stage.querySelector("header p").textContent = description;
       stage.querySelector(".textile-controls span").textContent = (index + 1) + " / " + slides.length;
       slides.forEach(({tile}, i) => { tile.inert = i !== index; });
       previous.disabled = index === 0;
@@ -1048,7 +1052,9 @@
     }
   }
   projectContent.addEventListener("load", (event) => {
-    if (event.target.matches?.("img.neutral-backdrop-candidate")) prepareApparelImage(event.target, event.target.classList.contains("apparel-gallery-cutout"));
+    if (event.target.matches?.("img.neutral-backdrop-candidate")) {
+      prepareApparelImage(event.target, event.target.classList.contains("apparel-gallery-cutout") || Boolean(event.target.closest(".project-gallery--textile-surface")));
+    }
   }, true);
 
   function showImage(index, fromHistory = false) {
@@ -1122,13 +1128,14 @@
       if (imageSourceIndex < imageSources.length) lightboxImage.src = imageSources[imageSourceIndex];
       else lightboxImage.onerror = null;
     };
-    const neutralBackdrop = project === "textile-surface" || (project === "visual-communication" && image.group === "Bag Technical Drawings");
+    const textileCutout = project === "textile-surface" && !image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
+    const neutralBackdrop = textileCutout || (project === "visual-communication" && image.group === "Bag Technical Drawings");
     lightbox.classList.toggle("lightbox--neutral-art", neutralBackdrop);
     const darkGarment = apparel && /black-velvet-gown-(?:full|neckline|cuff)|pant-and-dress-gray-wide-leg-dress-pants|modest-wear-(?:black-velvet-gown|pant-and-dress)-image/.test(image.src);
     lightboxImage.classList.toggle("apparel-dark-cutout", darkGarment);
     lightboxImage.classList.toggle("capri-artifact-mask", technical && image.src.includes("capri-technical-drawing"));
     lightboxImage.classList.toggle("kick-flare-title-mask", technical && image.technicalProduct === "High-Rise Belted Kick Flare");
-    lightboxImage.onload = neutralBackdrop || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment) : null;
+    lightboxImage.onload = neutralBackdrop || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment || textileCutout) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
     if (!apparel) {
       requestAnimationFrame(() => {
