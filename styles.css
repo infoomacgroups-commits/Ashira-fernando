@@ -6327,3 +6327,5 @@ img.textile-masked {
   mask-repeat: no-repeat;
   -webkit-mask-repeat: no-repeat;
 }
+
+.project-gallery--textile-surface .gallery-caption { display:block; width:100%; text-align:center; }

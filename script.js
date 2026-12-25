@@ -2,6 +2,37 @@
   "use strict";
   const data = window.SITE_DATA;
   const media = window.WORK_MEDIA || [];
+  const textileTitles = [
+    "Dark-Wash Heart Bootcut · Flat Lay", "Dark-Wash Heart Bootcut · On Model",
+    "Medium-Wash Heart Bootcut · Flat Lay", "Medium-Wash Heart Bootcut · On Model",
+    "Butterfly Bootcut · Flat Lay", "Butterfly Bootcut · On Model",
+    "Floral Bootcut · Flat Lay", "Floral Bootcut · On Model",
+    "Heart Bootcut · Flat Lay", "Heart Bootcut · On Model",
+    "Wide-Leg Heart Denim · On Model", "Wide-Leg Heart Denim · Flat Lay",
+    "Floral Denim Jacket · Back", "Floral Denim Jacket · Front",
+    "Heart-Embroidered Jeans", "Bless Club · Lettering Artwork", "Bless Club · Embroidery on Fabric",
+    "Bohemian Floral Trousers · Flat Lay", "Bohemian Floral Trousers · On Model",
+    "Bow and Heart Embroidery · Placement", "Bow and Heart Embroidery · On Model",
+    "Chain-Embroidered Denim · Front", "Chain-Embroidered Denim · Detail", "Chain-Embroidered Denim · Back",
+    "Chain Embroidery · First Study", "Chain Embroidery · Second Study", "Chain Embroidery · Third Study",
+    "Flower and Stem Trousers · Flat Lay", "Flower and Stem Trousers · On Model",
+    "Oak Leaf Denim · Back", "Oak Leaf Denim · Front", "Oak Leaf Denim · Back Detail", "Oak Leaf Denim · Front Detail",
+    "Pocket Embroidery · Back", "Pocket Embroidery · Close Detail",
+    "Gold Pocket Embroidery · Back", "Gold Pocket Embroidery · Front",
+    "See You Soon · Lettering Artwork", "See You Soon · On Fabric",
+    "Stumpwork Floral Bootcut", "Tiny Flowers · Embroidered Skirt", "Tiny Flowers · Embroidery Detail",
+    "Stay Silent · Print Artwork", "Stay Silent · Ash Shirt", "Stay Silent · Streetwear Portrait",
+    "Own Your Wild Side · Print Artwork", "Own Your Wild Side · Black Tee", "Own Your Wild Side · On Model",
+    "Not Your Type · Print Artwork", "Not Your Type · Brown Tee", "Not Your Type · On Model",
+    "Angel Wings · Foil Print Artwork", "Angel Wings · Two-Color Tees", "Angel Wings · On Model",
+    "Feel the Magic · Print Artwork", "Feel the Magic · Lace-Hem Tee", "Feel the Magic · On Model",
+    "So Much to Ignore · Print Artwork", "So Much to Ignore · White Tee", "So Much to Ignore · On Model",
+    "Cherry Embroidery Repeat", "Dashed-Line Print Repeat", "Pink Leopard Print Repeat",
+    "Blue Plaid Print Repeat", "Brown Plaid Print Repeat", "Tiny Floral Embroidery Repeat", "Blue Flocked Floral Repeat"
+  ];
+  media.find((project) => project.id === "textile-surface")?.items.forEach((image, index) => {
+    image.displayLabel = textileTitles[index] || image.label;
+  });
   if (!data) return;
   const $ = (selector, root = document) => root.querySelector(selector);
   const esc = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -45,7 +76,11 @@
   let stopTextileMotion = () => {};
   const textileDirectCutouts = new Map([
     ["assets/work/textile-surface/embroidery-all-over-heart-embroidery-img-4100.jpg", "assets/work/textile-surface/cutouts/heart-embroidered-jeans.png"],
-    ["assets/work/textile-surface/embroidery-flower-and-stem-flat-lay.jpg", "assets/work/textile-surface/cutouts/flower-embroidered-trousers.png"]
+    ["assets/work/textile-surface/embroidery-flower-and-stem-flat-lay.jpg", "assets/work/textile-surface/cutouts/flower-embroidered-trousers.png"],
+    ["assets/work/textile-surface/appliques-denims-plus-dark-wash-heart-applique-bootcut-bootcut-heart-applique-flat-lay-dark-wash.jpg", "assets/work/textile-surface/cutouts/dark-wash-heart-bootcut.png"],
+    ["assets/work/textile-surface/appliques-denims-plus-rinse-wash-butterfly-applique-bootcut-image.jpg", "assets/work/textile-surface/cutouts/butterfly-bootcut-model.png"],
+    ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-wide-leg-applique-denim.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-flat.png"],
+    ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-heart-applique-on-wide-leg-same-colour.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-model.png"]
   ]);
   const textileAlphaMasks = new Set([
       "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
@@ -538,7 +573,7 @@
           const label = image.label || image.src.split("/").pop().replace(/\.[^.]+$/, "");
           const caption = project === "garment-design" ? apparelImageCaption(image) : project === "technical-development"
             ? image.technicalView || technicalProductName(image)
-            : (["garment-design", "textile-surface", "visual-communication"].includes(project) ? label.replace(`${group} / `, "") : label);
+            : (project === "textile-surface" ? image.displayLabel || label : (["garment-design", "visual-communication"].includes(project) ? label.replace(`${group} / `, "") : label));
           const neuroSketch = project === "neuromagination" && image.src.endsWith("/08-sketches.jpg");
           const neuroShoot = project === "neuromagination" && group === "Fashion shoot";
           const modifiers = [];
@@ -573,7 +608,7 @@
             : `--reveal-index:${image.index % 12}`;
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
           const source = apparel ? apparelImageSrc(image) : directCutout || optimizedImageSrc(image.src);
-          const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
+          const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : project === "textile-surface" ? caption : label;
           const maskStyle = textileMask ? ' style="--textile-mask:url(' + esc(textileMask) + ')"' : "";
           const photo = `<img${imageAttribute} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute}${maskStyle} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
           const art = image.src === campaignArtwork
