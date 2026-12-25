@@ -43,6 +43,10 @@
   let stopFragaContentSwitch = () => {};
   let stopFragaSketchMotion = () => {};
   let stopTextileMotion = () => {};
+  const textileDirectCutouts = new Map([
+    ["assets/work/textile-surface/embroidery-all-over-heart-embroidery-img-4100.jpg", "assets/work/textile-surface/cutouts/heart-embroidered-jeans.png"],
+    ["assets/work/textile-surface/embroidery-flower-and-stem-flat-lay.jpg", "assets/work/textile-surface/cutouts/flower-embroidered-trousers.png"]
+  ]);
   const textileAlphaMasks = new Set([
       "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
       "appliques-denims-plus-medium-wash-heart-applique-bootcut-bootcut-applique.jpg",
@@ -550,7 +554,8 @@
           if (apparel) modifiers.push("apparel-product-tile");
           const preserveFabricBackground = textile && (image.src.includes("embroidery-see-you-soon-on-fabric.jpg") || group === "Textile Repeat Patterns");
           const textileMask = textile ? textileMaskFor(image) : "";
-          const neutralBackdrop = (textile && !preserveFabricBackground && !textileMask) || (graphics && group === "Bag Technical Drawings");
+          const directCutout = textile ? textileDirectCutouts.get(image.src) : "";
+          const neutralBackdrop = (textile && !preserveFabricBackground && !textileMask && !directCutout) || (graphics && group === "Bag Technical Drawings");
           const apparelGalleryCutout = apparel && /black-velvet-gown|pant-and-dress/.test(image.src);
           const artworkMask = project === "technical-development" && /capri-technical-drawing|red-kick-flare/.test(image.src)
             ? image.src.includes("capri-technical-drawing") ? "capri-artifact-mask" : "kick-flare-title-mask"
@@ -567,7 +572,7 @@
             ? `--reveal-index:${localIndex % 18};--masonry-rotate:${masonryRotations[localIndex % masonryRotations.length]}deg`
             : `--reveal-index:${image.index % 12}`;
           const aspectAttribute = image.aspectRatio ? ` data-aspect-ratio="${Number(image.aspectRatio)}"` : "";
-          const source = apparel ? apparelImageSrc(image) : optimizedImageSrc(image.src);
+          const source = apparel ? apparelImageSrc(image) : directCutout || optimizedImageSrc(image.src);
           const imageLabel = apparel ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${caption}` : label;
           const maskStyle = textileMask ? ' style="--textile-mask:url(' + esc(textileMask) + ')"' : "";
           const photo = `<img${imageAttribute} src="${esc(source)}" alt="${esc(project === "technical-development" ? caption : imageLabel)}"${aspectAttribute}${maskStyle} loading="${loading}" decoding="async" draggable="false"${image.index === 0 ? ' fetchpriority="high"' : ""}>`;
@@ -1152,7 +1157,8 @@
       ? `${apparelStyleTitle(image.group, apparelStyleKey(image))} · ${apparelImageCaption(image)}`
       : image.displayLabel || image.label;
     lightboxImage.classList.toggle("lightbox-image--technical", project === "technical-development" && image.src.includes("source-pdf-pages/"));
-    const preferredSources = apparel ? [apparelImageSrc(image, "detail"), apparelImageSrc(image)] : technical ? [image.src] : [];
+    const directCutout = project === "textile-surface" ? textileDirectCutouts.get(image.src) : "";
+    const preferredSources = apparel ? [apparelImageSrc(image, "detail"), apparelImageSrc(image)] : technical ? [image.src] : directCutout ? [directCutout] : [];
     const imageSources = [...new Set([...preferredSources, optimizedImageSrc(lightboxSrc), lightboxSrc, optimizedImageSrc(image.src), image.src])];
     let imageSourceIndex = 0;
     lightboxImage.onerror = () => {
@@ -1162,7 +1168,7 @@
     };
     const textileMask = project === "textile-surface" ? textileMaskFor(image) : "";
     const textileArtwork = project === "textile-surface" && image.group !== "Textile Repeat Patterns" && !image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
-    const textileCutout = textileArtwork && !textileMask;
+    const textileCutout = textileArtwork && !textileMask && !directCutout;
     const neutralBackdrop = textileArtwork || (project === "visual-communication" && image.group === "Bag Technical Drawings");
     lightboxImage.classList.toggle("textile-masked", Boolean(textileMask));
     if (textileMask) lightboxImage.style.setProperty("--textile-mask", 'url("'+textileMask+'")');
@@ -1172,7 +1178,7 @@
     lightboxImage.classList.toggle("apparel-dark-cutout", darkGarment);
     lightboxImage.classList.toggle("capri-artifact-mask", technical && image.src.includes("capri-technical-drawing"));
     lightboxImage.classList.toggle("kick-flare-title-mask", technical && image.technicalProduct === "High-Rise Belted Kick Flare");
-    lightboxImage.onload = (neutralBackdrop && !textileMask) || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment || textileCutout) : null;
+    lightboxImage.onload = (neutralBackdrop && !textileMask && !directCutout) || darkGarment ? () => prepareApparelImage(lightboxImage, darkGarment || textileCutout) : null;
     lightboxImage.src = imageSources[imageSourceIndex];
     if (!apparel) {
       requestAnimationFrame(() => {
