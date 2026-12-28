@@ -80,13 +80,14 @@
     ["assets/work/textile-surface/appliques-denims-plus-dark-wash-heart-applique-bootcut-bootcut-heart-applique-flat-lay-dark-wash.jpg", "assets/work/textile-surface/cutouts/dark-wash-heart-bootcut.png"],
     ["assets/work/textile-surface/appliques-denims-plus-rinse-wash-butterfly-applique-bootcut-image.jpg", "assets/work/textile-surface/cutouts/butterfly-bootcut-model.png"],
     ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-wide-leg-applique-denim.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-flat.png"],
+    ["assets/work/textile-surface/embroidery-bohemian-image.jpg", "assets/work/textile-surface/cutouts/bohemian-floral-trousers-model.png"],
+    ["assets/work/textile-surface/embroidery-stumpwork-embroidery-bootcut-sample.jpeg", "assets/work/textile-surface/cutouts/stumpwork-floral-bootcut.png"],
     ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-heart-applique-on-wide-leg-same-colour.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-model.png"]
   ]);
   const textileAlphaMasks = new Set([
       "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
       "appliques-denims-plus-medium-wash-heart-applique-bootcut-bootcut-applique.jpg",
       "embroidery-bohemian-flat-lay.jpg",
-      "embroidery-bohemian-image.jpg",
       "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
       "embroidery-bow-and-heart-combo-embroidery-artwork-2.jpg",
       "embroidery-chain-embroidery-1.jpg",
@@ -103,7 +104,6 @@
       "embroidery-pocket-embroideries-back-plus.jpg",
       "embroidery-pocket-embroideries-hypertwill-back.jpg",
       "embroidery-pocket-embroideries-hypertwill-front.jpg",
-      "embroidery-stumpwork-embroidery-bootcut-sample.jpeg",
       "embroidery-tiny-flowers-img-6152.jpeg",
       "embroidery-tiny-flowers-img-6154.jpeg"
   ]);
@@ -590,7 +590,7 @@
           const preserveFabricBackground = textile && (image.src.includes("embroidery-see-you-soon-on-fabric.jpg") || group === "Textile Repeat Patterns");
           const textileMask = textile ? textileMaskFor(image) : "";
           const directCutout = textile ? textileDirectCutouts.get(image.src) : "";
-          const neutralBackdrop = (textile && !preserveFabricBackground && !textileMask && !directCutout) || (graphics && group === "Bag Technical Drawings");
+          const neutralBackdrop = (textile && !preserveFabricBackground && !textileMask && !directCutout) || (graphics && group === "General Technical Drawings");
           const apparelGalleryCutout = apparel && /black-velvet-gown|pant-and-dress/.test(image.src);
           const artworkMask = project === "technical-development" && /capri-technical-drawing|red-kick-flare/.test(image.src)
             ? image.src.includes("capri-technical-drawing") ? "capri-artifact-mask" : "kick-flare-title-mask"
@@ -1204,7 +1204,7 @@
     const textileMask = project === "textile-surface" ? textileMaskFor(image) : "";
     const textileArtwork = project === "textile-surface" && image.group !== "Textile Repeat Patterns" && !image.src.includes("embroidery-see-you-soon-on-fabric.jpg");
     const textileCutout = textileArtwork && !textileMask && !directCutout;
-    const neutralBackdrop = textileArtwork || (project === "visual-communication" && image.group === "Bag Technical Drawings");
+    const neutralBackdrop = textileArtwork || (project === "visual-communication" && image.group === "General Technical Drawings");
     lightboxImage.classList.toggle("textile-masked", Boolean(textileMask));
     if (textileMask) lightboxImage.style.setProperty("--textile-mask", 'url("'+textileMask+'")');
     else lightboxImage.style.removeProperty("--textile-mask");

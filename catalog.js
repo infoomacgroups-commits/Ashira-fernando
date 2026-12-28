@@ -45,7 +45,7 @@
 
   const visualCommunicationSections = [
     {
-      title: "Pure Xpressions Campaign",
+      title: "Pure Xpressions",
       description: "Skincare campaign artwork and its outdoor placement.",
       cards: [
         { title: "Always with you Honey.", images: [
@@ -150,6 +150,37 @@
       ]
     }
   ];
+
+  // Keep each design inside the client's requested Pure Xpressions sequence.
+  const pureXpressions = visualCommunicationSections.find((section) => section.title === "Pure Xpressions");
+  const skincare = visualCommunicationSections.find((section) => section.title === "Skincare Brand");
+  const card = (title) => skincare.cards.find((item) => item.title === title);
+  pureXpressions.description = "Skincare branding, stationery, merchandise, advertising and digital design.";
+  pureXpressions.cards[0].title = "Billboards";
+  pureXpressions.cards[0].images[0].view = "Always with you Honey.";
+  card("Brand Brochure").title = "Brochure";
+  const businessCard = card("Product Packaging");
+  businessCard.title = "Business Card";
+  businessCard.images[0].view = "Front";
+  businessCard.images[1].view = "Back";
+  const fileFolder = card("Business Cards");
+  const leafCard = fileFolder.images.find((image) => image.src.endsWith("skincare-brand-mock-up-with-design.jpg"));
+  businessCard.images.push({ ...leafCard, view: "Cards on a Leaf" });
+  fileFolder.title = "File Folder";
+  fileFolder.images = fileFolder.images.filter((image) => image !== leafCard);
+  fileFolder.images[0].view = "Folder and Insert";
+  fileFolder.images[1].view = "Folder Detail";
+  card("Branded Tote Bags").title = "Tote Bags";
+  const capAndShirt = card("Cap and T-Shirt");
+  capAndShirt.images = [capAndShirt.images[1], capAndShirt.images[2], capAndShirt.images[0]];
+  card("Ceramic Mugs").title = "Mug";
+  card("Skincare Banner").title = "Banner";
+  const printAd = card("Honey Print Advertisement");
+  const editorial = card("Editorial Advertising");
+  editorial.images.unshift(...printAd.images);
+  pureXpressions.cards.push(...skincare.cards.filter((item) => item !== printAd));
+  visualCommunicationSections.splice(visualCommunicationSections.indexOf(skincare), 1);
+  visualCommunicationSections.find((section) => section.title === "Bag Technical Drawings").title = "General Technical Drawings";
 
   window.SITE_DATA = {
     projects: [
