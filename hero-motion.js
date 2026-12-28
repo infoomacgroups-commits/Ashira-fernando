@@ -191,16 +191,27 @@
     heading.classList.add("letter-heading", "letter-heading--split");
     heading.setAttribute("aria-label", text);
     const fragment = document.createDocumentFragment();
-    const letters = letterSegmenter
-      ? [...letterSegmenter.segment(text)].map((part) => part.segment)
-      : Array.from(text);
-    letters.forEach((letter, index) => {
-      const span = document.createElement("span");
-      span.className = "letter-heading__char";
-      span.setAttribute("aria-hidden", "true");
-      span.style.setProperty("--letter-index", index);
-      span.textContent = letter === " " ? "\u00a0" : letter;
-      fragment.append(span);
+    let index = 0;
+    (text.match(/\S+|\s+/gu) || []).forEach((part) => {
+      if (/^\s+$/u.test(part)) {
+        fragment.append(document.createTextNode(part));
+        index += Array.from(part).length;
+        return;
+      }
+      const word = document.createElement("span");
+      word.className = "letter-heading__word";
+      const letters = letterSegmenter
+        ? [...letterSegmenter.segment(part)].map((item) => item.segment)
+        : Array.from(part);
+      letters.forEach((letter) => {
+        const span = document.createElement("span");
+        span.className = "letter-heading__char";
+        span.setAttribute("aria-hidden", "true");
+        span.style.setProperty("--letter-index", index++);
+        span.textContent = letter;
+        word.append(span);
+      });
+      fragment.append(word);
     });
     heading.replaceChildren(fragment);
     heading.classList.toggle("is-letter-visible", !animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches);

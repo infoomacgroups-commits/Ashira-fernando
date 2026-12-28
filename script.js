@@ -370,7 +370,7 @@
       facts: [["Project", brand], ["Garment", product], ["View", focus]], measurements };
   };
 
-  featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(optimizedImageSrc(p.cover))}" alt="${esc(p.alt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span><span class="work-card-meta"><span>${esc(p.category)}</span><span aria-hidden="true">↗</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
+  featured.innerHTML = data.projects.map((p, index) => `<button class="work-card work-card--reference-cover" type="button" data-project="${esc(p.id)}" data-reveal style="--reveal-index:${index}" aria-label="Explore ${esc(p.title)}"><span class="work-card-visual"><img src="${esc(optimizedImageSrc(p.cover))}" alt="${esc(p.alt)}" loading="lazy" decoding="async"></span><span class="work-card-meta"><span>${esc(p.category)}</span></span><h3>${esc(p.title)}</h3><p>${esc(p.cardSummary || p.summary)}</p></button>`).join("");
 
   const practiceOrder = ["garment-design", "technical-development", "textile-surface", "visual-communication"];
   professional.innerHTML = [...data.professional].sort((a, b) => practiceOrder.indexOf(a.id) - practiceOrder.indexOf(b.id)).map((p, index) => {
@@ -385,7 +385,7 @@
     const selectedCover = practiceCovers[p.id];
     const cover = selectedCover?.src || p.cover || first?.src || "assets/ashira-mark.svg";
     const coverAlt = selectedCover?.alt || p.coverAlt;
-    const visual = `<span class="practice-visual"><img src="${esc(optimizedImageSrc(cover))}" alt="${esc(coverAlt)}" loading="lazy" decoding="async"><span class="card-open" aria-hidden="true">↗</span></span>`;
+    const visual = `<span class="practice-visual"><img src="${esc(optimizedImageSrc(cover))}" alt="${esc(coverAlt)}" loading="lazy" decoding="async"></span>`;
     return `<button class="practice-card ${p.id === "visual-communication" ? "practice-card--visual-communication" : ""} ${p.id === "technical-development" ? "practice-card--technical-development" : ""}" type="button" data-professional="${esc(p.id)}" data-reveal style="--reveal-index:${index}">${visual}<h3>${esc(p.title)}</h3><p>${esc(p.cardDescription || p.description)}</p></button>`;
   }).join("");
 
