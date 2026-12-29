@@ -82,6 +82,8 @@
   initSiteCursor();
 
   function initSiteCursor() {
+    const desktopPointer = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 701px)");
+    if (!desktopPointer.matches) return;
     const cursor = document.createElement("div");
     cursor.className = "site-cursor";
     cursor.setAttribute("aria-hidden", "true");
@@ -116,7 +118,7 @@
     };
 
     const onMove = (event) => {
-      if (event.pointerType === "touch") return;
+      if (!desktopPointer.matches || event.pointerType === "touch") return;
       // Hide the system pointer only after this cursor can replace it.
       document.body.classList.add("has-pointer-cursor");
       targetX = event.clientX;

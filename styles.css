@@ -3301,11 +3301,11 @@ body:is([data-page-view="academic"], [data-page-view="professional"]) .work-inde
 }
 
 
-body[data-page-view="professional"] #professionalProjects .practice-card > p,
 body[data-page-view="academic"] #work > .section-heading > p {
   display: none;
 }
-body[data-page-view="academic"] #featuredProjects .work-card > p {
+body[data-page-view="academic"] #featuredProjects .work-card > p,
+body[data-page-view="professional"] #professionalProjects .practice-card > p {
   display: block;
   max-width: 38ch;
   margin-top: 7px;
@@ -5588,9 +5588,11 @@ dialog.lightbox[data-project="fragaligence"] .lightbox-figure img {
 .site-cursor__dot { position: absolute; top: -2px; left: -2px; width: 4px; height: 4px; border-radius: 50%; background: var(--hero-foreground); }
 .site-cursor.is-active .site-cursor__ring { width: 48px; height: 48px; margin: -7px; background: rgba(245,243,239,.72); }
 .site-cursor.is-pressed .site-cursor__ring { transform: scale(.82); }
-body.has-site-cursor.has-pointer-cursor,
-body.has-site-cursor.has-pointer-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile):where(:not(dialog.lightbox[data-project="visual-communication"] *)) { cursor: none !important; }
-body.has-site-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: text !important; }
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) {
+  body.has-site-cursor.has-pointer-cursor,
+  body.has-site-cursor.has-pointer-cursor :is(a, button, [role="button"], summary, .work-card, .practice-card, .gallery-tile, .fraga-shoot-tile):where(:not(dialog.lightbox[data-project="visual-communication"] *)) { cursor: none !important; }
+  body.has-site-cursor :is(input, textarea, [contenteditable="true"]) { cursor: text !important; }
+}
 
 @media (min-width: 810px) and (max-width: 1023px) {
   .site-header { width: calc(100% - 40px); min-height: 72px; padding-inline: 18px; }
@@ -6210,6 +6212,68 @@ dialog.lightbox[data-project="visual-communication"] :is(.lightbox-toolbar butto
   font-family: var(--body);
   font-weight: 400;
   letter-spacing: 0.9px;
+}
+
+#contact .contact-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#contact .contact-social a {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  color: var(--white);
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 50%;
+}
+#contact .contact-social svg {
+  width: 22px;
+  height: 22px;
+}
+#contact .contact-social a:is(:hover, :focus-visible) {
+  color: var(--deep);
+  background: var(--white);
+}
+#contact .contact-social a:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* Contact uses the system pointer for contrast against its dark surface. */
+body[data-page-view="contact"].has-site-cursor.has-pointer-cursor,
+body[data-page-view="contact"].has-site-cursor.has-pointer-cursor #contact {
+  cursor: auto !important;
+}
+body[data-page-view="contact"] .site-cursor { display: none; }
+body[data-page-view="contact"].has-site-cursor.has-pointer-cursor :is(a, button, select) {
+  cursor: pointer !important;
+}
+
+.project-gallery--fragaligence .fraga-image-tile .gallery-image {
+  margin-inline: auto;
+}
+.project-gallery--fragaligence .fraga-image-tile .gallery-caption {
+  text-align: center;
+}
+
+@media (max-width: 700px), (hover: none), (pointer: coarse) {
+  .site-cursor { display: none; }
+}
+
+@media (max-width: 700px) {
+  .project-gallery .gallery-tile .gallery-image {
+    margin-inline: auto;
+  }
+  .project-gallery .gallery-tile .gallery-image img {
+    object-position: center;
+  }
+  .project-gallery .gallery-tile .gallery-caption,
+  #lightboxCaption {
+    text-align: center;
+  }
 }
 
 .lightbox-zoom-controls {
