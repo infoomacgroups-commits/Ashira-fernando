@@ -446,7 +446,7 @@
     if (project === "technical-development") {
       gallery = normalizeTechnicalGallery(gallery);
     }
-    if (project === "fragaligence") gallery.unshift({ src: "assets/images/fragaligence/fragaligence-reference-cutout-small.png?v=3", label: "Fragaligence visual development reference", group: "Complete layout" });
+    if (project === "fragaligence") gallery.unshift({ src: "assets/images/fragaligence/development-board-preview.webp", label: "Fragaligence visual development reference", group: "Complete layout" });
     if (project === "textile-surface") {
       const products = new Map();
       gallery.forEach((image) => {
@@ -501,7 +501,7 @@
         const tile = (image, className = "", loading = "lazy") => {
           const label = image.label || "Fragaligence artwork";
           const caption = className.includes("fraga-shoot-tile") || className.includes("fraga-board-tile") ? "" : `<span class="gallery-caption">${esc(label)}</span>`;
-          const tileSrc = className === "fraga-board-tile" ? "assets/images/fragaligence/development-board-preview.webp" : image.src;
+          const tileSrc = image.src;
           return `<button type="button" class="gallery-tile fraga-image-tile ${className}" ${className === "fraga-board-tile" ? "" : "data-reveal"} style="--reveal-index:${image.index % 10}" data-image-index="${image.index}" aria-label="Open ${esc(label)} in image viewer"><span class="gallery-image"><img src="${esc(optimizedImageSrc(tileSrc))}" alt="${esc(label)}" loading="${className === "fraga-board-tile" ? "eager" : loading}" decoding="async"></span>${caption}</button>`;
         };
         const board = gallery.find((image) => image.group === "Complete layout");

@@ -6379,6 +6379,35 @@ img.textile-masked {
 
 .project-gallery--textile-surface .gallery-caption { display:block; width:100%; text-align:center; }
 
+/* Keep standalone artwork and its caption together inside the viewer. */
+#lightbox[open]:not(.lightbox--apparel-detail, .lightbox--technical-detail) {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+#lightbox:not(.lightbox--apparel-detail, .lightbox--technical-detail) .lightbox-figure {
+  width: min(calc(100% - 92px), 1120px);
+  height: auto;
+  max-height: none;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 8px;
+}
+#lightbox:not(.lightbox--apparel-detail, .lightbox--technical-detail) .lightbox-stage {
+  height: auto;
+  min-height: 0;
+  grid-template-rows: auto;
+}
+#lightbox:not(.lightbox--apparel-detail, .lightbox--technical-detail) .lightbox-stage #lightboxImage {
+  max-height: min(880px, calc(100dvh - 136px));
+}
+#lightbox:not(.lightbox--apparel-detail, .lightbox--technical-detail) #lightboxCaption {
+  margin: 0;
+  text-align: center;
+}
+#lightbox:is([data-project="fragaligence"], [data-project="geometry"], [data-project="neuromagination"]) .lightbox-hint {
+  color: #4a514e;
+}
+
 @media (max-width: 700px) {
   .fraga-lookbook-preview {
     text-align: center;
