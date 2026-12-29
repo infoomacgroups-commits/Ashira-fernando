@@ -6378,3 +6378,46 @@ img.textile-masked {
 }
 
 .project-gallery--textile-surface .gallery-caption { display:block; width:100%; text-align:center; }
+
+@media (max-width: 700px) {
+  .fraga-lookbook-preview {
+    text-align: center;
+    justify-items: center;
+  }
+  .fraga-lookbook-preview .fraga-lookbook-cta {
+    justify-self: center;
+  }
+  .fraga-lookbook-actions {
+    justify-content: center;
+  }
+  .project-gallery--fragaligence .fraga-page-tile .gallery-image {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 3 / 4;
+  }
+  .project-gallery--fragaligence .fraga-page-tile .gallery-caption {
+    margin-top: 6px;
+  }
+  .project-gallery--fragaligence .fraga-shoot-image {
+    display: grid;
+    align-items: center;
+  }
+  .project-gallery--fragaligence .fraga-shoot-tile .gallery-image {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+  .project-gallery--fragaligence .fraga-shoot-tile .gallery-image img {
+    object-fit: contain;
+    object-position: center;
+  }
+  .project-gallery--fragaligence .fraga-shoot-copy {
+    align-items: center;
+    text-align: center;
+  }
+  .project-gallery--geometry .gallery-section--collection-development .gallery-image {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
