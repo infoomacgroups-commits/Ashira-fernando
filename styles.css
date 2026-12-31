@@ -6683,3 +6683,18 @@ img.textile-masked {
     transition: none;
   }
 }
+
+/* Image viewer always uses a light background (no black backdrop),
+   on phone and desktop alike. */
+dialog.lightbox[open] { background: #e5e8e8; color: #232321; }
+dialog.lightbox[open]::backdrop { background: rgba(229, 232, 232, .92); }
+.lightbox :is(.lightbox-toolbar, .lightbox-hint, figcaption) { color: #4a4a45; }
+.lightbox :is(.lightbox-step, .dialog-close, .lightbox-toolbar button) {
+  border-color: #a3a7a7;
+  background: #e5e8e8;
+  color: #232321;
+}
+.lightbox :is(.lightbox-step, .dialog-close, .lightbox-toolbar button):is(:hover, :focus-visible) {
+  background: #d8dcdc;
+  color: #232321;
+}
