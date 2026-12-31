@@ -85,21 +85,12 @@
     ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-heart-applique-on-wide-leg-same-colour.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-model.png"]
   ]);
   const textileAlphaMasks = new Set([
-      "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
-      "appliques-denims-plus-medium-wash-heart-applique-bootcut-bootcut-applique.jpg",
       "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
-      "embroidery-bow-and-heart-combo-embroidery-artwork-2.jpg",
-      "embroidery-chain-embroidery-1.jpg",
-      "embroidery-chain-embroidery-2.jpg",
       "embroidery-chain-embroidery-3.jpg",
       "embroidery-chain-embroidery-chain-embroidery-1.jpg",
       "embroidery-chain-embroidery-chain-embroidery-2jpg.jpg",
       "embroidery-chain-embroidery-chain-embroidery3.jpg",
-      "embroidery-flower-and-stem-image.jpg",
-      "embroidery-oak-leaf-back3d.jpg",
       "embroidery-oak-leaf-front-3d.jpg",
-      "embroidery-oak-leaf-img-6165.jpeg",
-      "embroidery-oak-leaf-img-6169.jpeg",
       "embroidery-pocket-embroideries-back-plus.jpg",
       "embroidery-pocket-embroideries-hypertwill-back.jpg",
       "embroidery-pocket-embroideries-hypertwill-front.jpg",
@@ -1215,14 +1206,60 @@
     })).then((blob) => blob ? URL.createObjectURL(blob) : null).catch(() => createApparelCutoutOnMainThread(image, knownWhiteBackdrop, backdrop));
   }
 
+  // Precomputed alpha masks for textile images whose original background
+  // (outdoor, wood floor, studio) must be removed. Mask data lives in
+  // textile-cutout-masks.js as bit-packed, zlib+base64 alpha.
+  async function applyTextileCutoutMask(image, entry) {
+    const [maskWidth, maskHeight, encoded] = entry;
+    const compressed = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0));
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate"));
+    const bits = new Uint8Array(await new Response(stream).arrayBuffer());
+    const maskCanvas = document.createElement("canvas");
+    maskCanvas.width = maskWidth;
+    maskCanvas.height = maskHeight;
+    const maskContext = maskCanvas.getContext("2d", { willReadFrequently: true });
+    const maskFrame = maskContext.createImageData(maskWidth, maskHeight);
+    for (let index = 0; index < maskWidth * maskHeight; index++) {
+      const on = (bits[index >> 3] >> (7 - (index & 7))) & 1;
+      maskFrame.data[index * 4 + 3] = on ? 255 : 0;
+    }
+    maskContext.putImageData(maskFrame, 0, 0);
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    context.drawImage(image, 0, 0);
+    const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+    const scaled = document.createElement("canvas");
+    scaled.width = canvas.width;
+    scaled.height = canvas.height;
+    const scaledContext = scaled.getContext("2d", { willReadFrequently: true });
+    scaledContext.imageSmoothingEnabled = true;
+    scaledContext.drawImage(maskCanvas, 0, 0, canvas.width, canvas.height);
+    const scaledAlpha = scaledContext.getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let index = 0; index < canvas.width * canvas.height; index++) {
+      frame.data[index * 4 + 3] = scaledAlpha[index * 4 + 3];
+    }
+    context.putImageData(frame, 0, 0);
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), "image/webp", .94);
+    });
+  }
+
   async function prepareApparelImage(image, knownWhiteBackdrop = false) {
     if (!image.naturalWidth || image.src.startsWith("blob:")) return;
     const source = image.src;
     try {
       if (!apparelCutouts.has(source)) {
+        const fileName = source.split("/").at(-1).replace(/\.webp$/i, "");
+        const cutoutMask = window.TEXTILE_CUTOUT_MASKS?.[fileName];
+        if (cutoutMask) {
+          apparelCutouts.set(source, applyTextileCutoutMask(image, cutoutMask));
+        } else {
         const pocketSample = /textile-surface\/embroidery-pocket-embroideries-closeup-sample\.jpg(?:\.webp)?$/i.test(source);
         const beigeBackdrop = /textile-surface\/embroidery-bohemian-flat-lay\.jpg(?:\.webp)?$/i.test(source);
         apparelCutouts.set(source, createApparelCutout(image, knownWhiteBackdrop || pocketSample, beigeBackdrop ? "beige" : ""));
+        }
       }
       const cutout = await apparelCutouts.get(source);
       if (cutout && image.src === source && image.isConnected) {
