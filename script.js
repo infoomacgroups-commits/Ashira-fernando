@@ -134,7 +134,7 @@
     "Appliques": "Appliqué artwork, placement and garment views grouped by style so construction and scale remain easy to compare.",
     "Embroidery": "Flat lays, garment views and close details gathered into one embroidery gallery.",
     "Textile Repeat Patterns": "Full-view repeat patterns with the design name visible below each image.",
-    "Surface Prints": "Print artwork and garment applications presented together by design.",
+    "Placement Prints": "Print artwork and garment applications presented together by design.",
     "Skincare Brand": "A coordinated brand system across packaging, print, campaign and digital applications.",
     "Pure Xpressions campaign": "Campaign artwork for Pure Xpressions, presented at full view so the poster typography and image remain visible.",
     "other Technical CADs": "Additional technical drawings and product development work.",
@@ -524,7 +524,10 @@
         return;
       }
       const visibleImages = gallery.filter((image) => !image.viewerOnly);
-      const galleryGroup = (image) => (project === "garment-design" ? apparelGalleryGroup(image) : image.group) || "Selected work";
+      const galleryGroup = (image) => {
+        const group = (project === "garment-design" ? apparelGalleryGroup(image) : image.group) || "Selected work";
+        return project === "textile-surface" && group === "Surface Prints" ? "Placement Prints" : group;
+      };
       const groups = [...new Set(visibleImages.map(galleryGroup))];
       const textile = project === "textile-surface";
       const graphics = Boolean(artworkSections);
@@ -534,7 +537,7 @@
       grid.innerHTML = topicNav + groups.map((group) => {
         const items = visibleImages.filter((image) => galleryGroup(image) === group);
         const slug = groupSlug(group);
-        const styleSections = ["garment-design", "textile-surface"].includes(project) && ["Denims & Hypertwills", "Modest wear", "Streetwear", "Appliques", "Embroidery", "Textile Repeat Patterns", "Surface Prints"].includes(group);
+        const styleSections = ["garment-design", "textile-surface"].includes(project) && ["Denims & Hypertwills", "Modest wear", "Streetwear", "Appliques", "Embroidery", "Textile Repeat Patterns", "Placement Prints"].includes(group);
         const styleKey = (image) => {
           if (project === "garment-design") return apparelStyleKey(image);
           const parts = String(image.label || "").split(" / ").map((part) => part.trim()).filter(Boolean);
