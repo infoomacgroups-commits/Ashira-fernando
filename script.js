@@ -872,7 +872,9 @@
     gallery.prepend(nav);
 
     const cleanups = sections.map((section, index) =>
-      initTextileSectionMotion(section, index, sections.length));
+      (section.querySelector("h3")?.textContent === "Embroidery"
+        ? initEmbroideryShowcase(section, index, sections.length)
+        : initTextileSectionMotion(section, index, sections.length)));
     return () => {
       nav.remove();
       cleanups.forEach(cleanup => cleanup());
@@ -882,6 +884,137 @@
   // Each separate textile section becomes one glassmorphism box. Its images
   // move sideways in a horizontal rail (side buttons, swipe, drag, keys);
   // ordinary vertical scrolling simply moves to the next box.
+
+  // Embroidery is divided by type and design inside its one glass box:
+  // details + design list on the left, the highlighted design (artwork +
+  // garment) large on the right, and a moving model strip below that
+  // pauses on hover/tap. Selecting a design or model updates the highlight.
+  const embroideryDesigns = [
+    { type: "All-Over Embroidery", name: "All-Over Hearts", images: [14] },
+    { type: "All-Over Embroidery", name: "All-Over Bow and Hearts", images: [19, 20] },
+    { type: "Placement Embroidery", name: "Bless Club", images: [15, 16] },
+    { type: "Placement Embroidery", name: "Bohemian Florals", images: [17, 18] },
+    { type: "Placement Embroidery", name: "Chain Embroideries", images: [21, 22, 23, 24, 25, 26] },
+    { type: "Placement Embroidery", name: "Flower and Stem", images: [27, 28] },
+    { type: "Placement Embroidery", name: "Oak Leaf", images: [29, 30, 31, 32] },
+    { type: "Placement Embroidery", name: "Heart Pocket", images: [33, 34] },
+    { type: "Placement Embroidery", name: "Golden Pocket", images: [35, 36] },
+    { type: "Placement Embroidery", name: "See You Soon", images: [37, 38] },
+    { type: "Placement Embroidery", name: "Tiny Flowers", images: [40, 41] },
+    { type: "Stumpwork Embroidery", name: "Stumpwork Florals", images: [39] }
+  ];
+  function initEmbroideryShowcase(section, sectionIndex = 0, sectionTotal = 1) {
+    const description = section.querySelector(".gallery-section-head p")?.textContent || "";
+    const tiles = [...section.querySelectorAll(".gallery-tile")];
+    if (!tiles.length) return () => {};
+    const tileByIndex = new Map(tiles.map(tile => [Number(tile.dataset.imageIndex), tile]));
+    const types = [...new Set(embroideryDesigns.map(design => design.type))];
+    section.classList.add("textile-glass-section");
+    section.innerHTML = `<div class="textile-glass-box embroidery-showcase">
+      <header class="textile-glass-head">
+        <span class="textile-glass-index">${String(sectionIndex + 1).padStart(2, "0")} / ${String(sectionTotal).padStart(2, "0")}</span>
+        <div class="textile-glass-copy"><h3>Embroidery</h3>${description ? "<p></p>" : ""}</div>
+        <span class="textile-glass-count">${tiles.length} images</span>
+      </header>
+      <nav class="embroidery-type-chips" aria-label="Embroidery types"></nav>
+      <div class="embroidery-showcase-main">
+        <div class="embroidery-details">
+          <p class="embroidery-details-type"></p>
+          <h4 class="embroidery-details-name"></h4>
+          <p class="embroidery-details-copy"></p>
+          <div class="embroidery-design-list" role="listbox" aria-label="Embroidery designs"></div>
+        </div>
+        <div class="embroidery-highlight" aria-live="polite">
+          <p class="embroidery-highlight-label">Highlighted design</p>
+          <div class="embroidery-highlight-images"></div>
+        </div>
+      </div>
+      <p class="embroidery-strip-label">Garment &amp; model views — tap to select a design</p>
+      <div class="embroidery-model-strip"><div class="embroidery-model-track"></div></div>
+    </div>`;
+    const copy = section.querySelector(".textile-glass-copy p");
+    if (copy) copy.textContent = description;
+    const chipsBox = section.querySelector(".embroidery-type-chips");
+    const listBox = section.querySelector(".embroidery-design-list");
+    const typeEl = section.querySelector(".embroidery-details-type");
+    const nameEl = section.querySelector(".embroidery-details-name");
+    const copyEl = section.querySelector(".embroidery-details-copy");
+    const highlightBox = section.querySelector(".embroidery-highlight-images");
+    const track = section.querySelector(".embroidery-model-track");
+    let activeType = types[0];
+    let activeDesign = embroideryDesigns[0];
+
+    const cloneTile = (index, className) => {
+      const source = tileByIndex.get(index);
+      if (!source) return null;
+      const tile = source.cloneNode(true);
+      tile.removeAttribute("data-reveal");
+      tile.removeAttribute("style");
+      tile.classList.add(className);
+      return tile;
+    };
+    const renderHighlight = () => {
+      typeEl.textContent = activeDesign.type;
+      nameEl.textContent = activeDesign.name;
+      copyEl.textContent = `${activeDesign.type} design by Ashira Fernando — artwork and garment application shown together. ${activeDesign.images.length} view${activeDesign.images.length > 1 ? "s" : ""}.`;
+      highlightBox.replaceChildren(...activeDesign.images.slice(0, 2)
+        .map(index => cloneTile(index, "embroidery-highlight-tile")).filter(Boolean));
+      highlightBox.classList.toggle("is-single", activeDesign.images.length < 2);
+      listBox.querySelectorAll("button").forEach(button =>
+        button.setAttribute("aria-selected", String(button.dataset.design === activeDesign.name)));
+      track.querySelectorAll(".embroidery-strip-tile").forEach(tile =>
+        tile.classList.toggle("is-active", tile.dataset.design === activeDesign.name));
+    };
+    const renderList = () => {
+      listBox.replaceChildren(...embroideryDesigns
+        .filter(design => design.type === activeType)
+        .map(design => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = design.name;
+          button.dataset.design = design.name;
+          button.setAttribute("role", "option");
+          button.addEventListener("click", () => { activeDesign = design; renderHighlight(); });
+          return button;
+        }));
+    };
+    const renderChips = () => {
+      chipsBox.replaceChildren(...types.map(type => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = type.replace(" Embroidery", "");
+        chip.setAttribute("aria-pressed", String(type === activeType));
+        chip.addEventListener("click", () => {
+          activeType = type;
+          activeDesign = embroideryDesigns.find(design => design.type === type);
+          renderChips(); renderList(); renderHighlight();
+        });
+        return chip;
+      }));
+    };
+    // Moving strip: every garment/model view, duplicated for a seamless loop.
+    const stripTiles = embroideryDesigns.flatMap(design =>
+      design.images.map(index => ({ design, index })));
+    const buildStrip = () => stripTiles.map(({ design, index }) => {
+      const tile = cloneTile(index, "embroidery-strip-tile");
+      if (!tile) return null;
+      tile.dataset.design = design.name;
+      const caption = tile.querySelector(".gallery-caption");
+      if (caption) caption.textContent = design.name;
+      tile.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        activeType = design.type;
+        activeDesign = design;
+        renderChips(); renderList(); renderHighlight();
+      });
+      return tile;
+    }).filter(Boolean);
+    track.replaceChildren(...buildStrip(), ...buildStrip());
+    renderChips(); renderList(); renderHighlight();
+    return () => {};
+  }
+
   function initTextileSectionMotion(section, sectionIndex = 0, sectionTotal = 1) {
     const sectionHeading = section.querySelector("h3")?.textContent || "Textile work";
     const description = section.querySelector(".gallery-section-head p")?.textContent || "";
