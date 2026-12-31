@@ -84,13 +84,14 @@ self.onmessage = async ({ data }) => {
       return;
     }
     if (backdrop === "beige") {
-      for (let pass = 0; pass < 2; pass++) {
+      for (let pass = 0; pass < 30; pass++) {
         const fringe = [];
         for (let index = 0; index < width * height; index++) {
           const offset = index * 4;
           if (pixels[offset + 3] !== 255) continue;
           const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
-          if (low <= 80 || pixels[offset] <= pixels[offset + 2]) continue;
+          const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+          if (low <= 28 || pixels[offset] - pixels[offset + 2] <= 4 || high - low >= 70) continue;
           const x = index % width;
           const touchesClear = (x > 0 && pixels[(index - 1) * 4 + 3] === 0)
             || (x < width - 1 && pixels[(index + 1) * 4 + 3] === 0)
@@ -98,6 +99,7 @@ self.onmessage = async ({ data }) => {
             || (index < width * (height - 1) && pixels[(index + width) * 4 + 3] === 0);
           if (touchesClear) fringe.push(index);
         }
+        if (!fringe.length) break;
         fringe.forEach(index => { pixels[index * 4 + 3] = 0; });
       }
     }

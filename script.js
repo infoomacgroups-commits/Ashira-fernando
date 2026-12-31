@@ -1122,13 +1122,14 @@
     if (!write) return null;
     if (backdrop === "beige") {
       // Shave the warm fringe/shadow hugging the garment outline.
-      for (let pass = 0; pass < 2; pass++) {
+      for (let pass = 0; pass < 30; pass++) {
         const fringe = [];
         for (let index = 0; index < width * height; index++) {
           const offset = index * 4;
           if (pixels[offset + 3] !== 255) continue;
           const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
-          if (low <= 80 || pixels[offset] <= pixels[offset + 2]) continue;
+          const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+          if (low <= 28 || pixels[offset] - pixels[offset + 2] <= 4 || high - low >= 70) continue;
           const x = index % width;
           const touchesClear = (x > 0 && pixels[(index - 1) * 4 + 3] === 0)
             || (x < width - 1 && pixels[(index + 1) * 4 + 3] === 0)
@@ -1136,6 +1137,7 @@
             || (index < width * (height - 1) && pixels[(index + width) * 4 + 3] === 0);
           if (touchesClear) fringe.push(index);
         }
+        if (!fringe.length) break;
         fringe.forEach(index => { pixels[index * 4 + 3] = 0; });
       }
     }
@@ -1154,7 +1156,7 @@
   function getApparelCutoutWorker() {
     if (apparelCutoutWorker || apparelCutoutWorkerUnavailable || !window.Worker || !window.createImageBitmap) return apparelCutoutWorker;
     try {
-      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r3", document.baseURI));
+      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r4", document.baseURI));
       apparelCutoutWorker.onmessage = ({ data }) => {
         const job = apparelCutoutJobs.get(data.id);
         if (!job) return;
