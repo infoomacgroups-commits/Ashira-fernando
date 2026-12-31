@@ -957,7 +957,7 @@
     const renderHighlight = () => {
       typeEl.textContent = activeDesign.type;
       nameEl.textContent = activeDesign.name;
-      copyEl.textContent = `${activeDesign.type} design by Ashira Fernando — artwork and garment application shown together. ${activeDesign.images.length} view${activeDesign.images.length > 1 ? "s" : ""}.`;
+      copyEl.textContent = `${activeDesign.images.length} image${activeDesign.images.length > 1 ? "s" : ""}`;
       highlightBox.replaceChildren(...activeDesign.images
         .map(index => cloneTile(index, "embroidery-highlight-tile")).filter(Boolean));
       highlightBox.classList.toggle("is-single", activeDesign.images.length < 2);
