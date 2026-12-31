@@ -131,19 +131,19 @@
     "Pants": "Product drawings and technical development for trouser styles.",
     "Cycling Jersey": "Technical drawings and apparel views for cycling jerseys.",
     "Legging and Vest": "Technical pack pages for legging and vest styles.",
-    "Appliques": "Appliqué artwork, placement and garment views grouped by style so construction and scale remain easy to compare.",
-    "Embroidery": "Flat lays, garment views and close details gathered into one embroidery gallery.",
-    "Textile Repeat Patterns": "Full-view repeat patterns with the design name visible below each image.",
-    "Placement Prints": "Print artwork and garment applications presented together by design.",
+    "Appliques": "Appliqué designs for denim, from artwork to finished garments.",
+    "Embroidery": "Embroidery designs developed for denim garments.",
+    "Textile Repeat Patterns": "Repeat patterns created for textile surfaces.",
+    "Placement Prints": "Placement print designs for casualwear.",
     "Skincare Brand": "A coordinated brand system across packaging, print, campaign and digital applications.",
-    "Pure Xpressions campaign": "Campaign artwork for Pure Xpressions, presented at full view so the poster typography and image remain visible.",
+    "Pure Xpressions campaign": "Campaign artwork for Pure Xpressions.",
     "other Technical CADs": "Additional technical drawings and product development work.",
     "Fiberglass Brand": "Brand communication developed for a fiberglass business.",
-    "Denim Design": "Denim CAD sheets grouped by garment type.",
-    "Jeans & Pants": "Lower-body garment CADs grouped by product so each set of drawings stays together.",
+    "Denim Design": "Denim CAD sheets by garment type.",
+    "Jeans & Pants": "CAD drawings for jeans and pants.",
     "Tommy Hilfiger · Casualwear": "Tommy Hilfiger casualwear development, arranged by garment and drawing set.",
     "Tommy Hilfiger · Sportswear": "Tommy Hilfiger sportswear development, with leggings and swimwear kept in separate ordered sets.",
-    "Legging & Vest Tech Pack": "The legging pack followed by the vest pack, with each set kept in page order.",
+    "Legging & Vest Tech Pack": "Technical packs for leggings and vests.",
     "Cycling Jersey": "Cycling jersey design and technical drawing references."
   };
 
@@ -925,11 +925,11 @@
           <div class="embroidery-design-list" role="listbox" aria-label="Embroidery designs"></div>
         </div>
         <div class="embroidery-highlight" aria-live="polite">
-          <p class="embroidery-highlight-label">Highlighted design</p>
+          
           <div class="embroidery-highlight-images"></div>
         </div>
       </div>
-      <p class="embroidery-strip-label">Garment &amp; model views — tap to select a design</p>
+      <p class="embroidery-strip-label">Garment &amp; model views</p>
       <div class="embroidery-model-strip"><div class="embroidery-model-track"></div></div>
     </div>`;
     const copy = section.querySelector(".textile-glass-copy p");
