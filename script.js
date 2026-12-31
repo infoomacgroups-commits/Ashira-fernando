@@ -1521,6 +1521,8 @@
   projectContent.addEventListener("click", (event) => {
     const tile = event.target instanceof Element ? event.target.closest("button[data-image-index]") : null;
     if (!tile || !projectContent.contains(tile)) return;
+    // Embroidery model-strip tiles select a design instead of opening the viewer.
+    if (tile.classList.contains("embroidery-strip-tile")) return;
     if (suppressSketchTileClick && tile.classList.contains("fraga-sketch-tile")) {
       event.preventDefault();
       event.stopImmediatePropagation();
