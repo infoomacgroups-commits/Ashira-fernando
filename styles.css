@@ -6794,3 +6794,20 @@ dialog.lightbox[open]::backdrop { background: rgba(229, 232, 232, .92); }
   .project-gallery--textile-surface .embroidery-strip-tile { flex-basis:118px; }
   .project-gallery--textile-surface .embroidery-strip-tile .gallery-image { height:150px; }
 }
+
+/* All images of the selected topic */
+.project-gallery--textile-surface .embroidery-highlight { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.project-gallery--textile-surface .embroidery-highlight[data-count="3"],
+.project-gallery--textile-surface .embroidery-highlight[data-count="5"],
+.project-gallery--textile-surface .embroidery-highlight[data-count="6"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.project-gallery--textile-surface .embroidery-highlight[data-count="3"] .embroidery-highlight-tile .gallery-image,
+.project-gallery--textile-surface .embroidery-highlight[data-count="4"] .embroidery-highlight-tile .gallery-image,
+.project-gallery--textile-surface .embroidery-highlight[data-count="5"] .embroidery-highlight-tile .gallery-image,
+.project-gallery--textile-surface .embroidery-highlight[data-count="6"] .embroidery-highlight-tile .gallery-image { height:clamp(180px,30dvh,300px); }
+@media (max-width:760px){
+  .project-gallery--textile-surface .embroidery-highlight,
+  .project-gallery--textile-surface .embroidery-highlight[data-count="3"],
+  .project-gallery--textile-surface .embroidery-highlight[data-count="5"],
+  .project-gallery--textile-surface .embroidery-highlight[data-count="6"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .project-gallery--textile-surface .embroidery-highlight .embroidery-highlight-tile .gallery-image { height:clamp(150px,24dvh,220px); }
+}

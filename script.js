@@ -958,9 +958,10 @@
       typeEl.textContent = activeDesign.type;
       nameEl.textContent = activeDesign.name;
       copyEl.textContent = `${activeDesign.type} design by Ashira Fernando — artwork and garment application shown together. ${activeDesign.images.length} view${activeDesign.images.length > 1 ? "s" : ""}.`;
-      highlightBox.replaceChildren(...activeDesign.images.slice(0, 2)
+      highlightBox.replaceChildren(...activeDesign.images
         .map(index => cloneTile(index, "embroidery-highlight-tile")).filter(Boolean));
       highlightBox.classList.toggle("is-single", activeDesign.images.length < 2);
+      highlightBox.dataset.count = String(activeDesign.images.length);
       listBox.querySelectorAll("button").forEach(button =>
         button.setAttribute("aria-selected", String(button.dataset.design === activeDesign.name)));
       track.querySelectorAll(".embroidery-strip-tile").forEach(tile =>
