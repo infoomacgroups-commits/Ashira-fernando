@@ -186,9 +186,7 @@
     ["fabric", "Fabric Detail"],
     ["cuff", "Sleeve and Cuff"]
   ];
-  const apparelGalleryGroup = (image) => image.group === "Streetwear" && apparelStyleKey(image) === "Round Neck t shirt"
-    ? "Modest wear"
-    : image.group;
+  const apparelGalleryGroup = (image) => image.group;
   let apparelStyles = new Map();
   const orderApparelGallery = (images) => {
     apparelStyles = new Map();
