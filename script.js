@@ -862,123 +862,179 @@
   function initTextileMotion() {
     const gallery = projectContent.querySelector(".project-gallery");
     const sections = [...gallery.querySelectorAll(".gallery-section")];
-    const cleanups = sections.map(initTextileSectionMotion);
-    return () => cleanups.forEach(cleanup => cleanup());
-  }
-  function initTextileSectionMotion(section) {
-    const sectionHeading = section.querySelector("h3").textContent;
-    const description = section.querySelector(".gallery-section-head p")?.textContent || "";
-    const slides = [...section.querySelectorAll(".gallery-tile")].map(tile => ({
-      tile, ratio: Number(tile.querySelector("img")?.dataset.aspectRatio) || 1
-    }));
-    if (!slides.length) return () => {};
-    section.innerHTML = `<div class="textile-story"><div class="textile-stage">
-      <header><h3></h3><p></p></header><div class="textile-window"><div class="textile-track"></div></div>
-      <div class="textile-controls"><button type="button" aria-label="Previous textile image">‹</button><span></span><button type="button" aria-label="Next textile image">›</button></div>
-      </div></div>`;
-    const story = section.firstElementChild;
-    const stage = story.firstElementChild;
-    const track = stage.querySelector(".textile-track");
-    const [previous, next] = stage.querySelectorAll(".textile-controls button");
-    slides.forEach(({tile}) => {tile.removeAttribute("data-reveal");track.append(tile);});
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const windowEl = stage.querySelector(".textile-window");
-    let active = -1;
-    let frame = 0;
-    let resizeTimer = 0;
-    let travel = 0;
-    let slideOffsets = [];
-    let storyStart = 0;
-    let stickyOffset = 64;
+    if (!sections.length) return () => {};
 
-    const setActive = (index) => {
-      if (index === active) return;
-      active = index;
-      const heading = stage.querySelector("h3");
-      if (window.setPortfolioHeadingText) window.setPortfolioHeadingText(heading, sectionHeading);
-      else heading.textContent = sectionHeading;
-      stage.querySelector("header p").textContent = description;
-      stage.querySelector(".textile-controls span").textContent = (index + 1) + " / " + slides.length;
-      slides.forEach(({tile}, i) => { tile.inert = i !== index; });
-      previous.disabled = index === 0;
-      next.disabled = index === slides.length - 1;
-    };
-
-    const layout = () => {
-      stickyOffset = Number.parseFloat(getComputedStyle(stage).top) || 64;
-      const viewportWidth = Math.max(1, windowEl.clientWidth);
-      // Keep a modest image height on short screens so the artwork never gets
-      // squeezed out by the title and controls.
-      const imageHeight = Math.max(160, windowEl.clientHeight - 20);
-      const gap = Math.max(12, Math.min(20, viewportWidth * .02));
-      let cursor = 0;
-      slideOffsets = [];
-      const slideWidths = [];
-      track.style.gap = gap + "px";
-      slides.forEach(({tile, ratio}) => {
-        // Portrait artwork is allowed to keep its natural 9:16 width on phones;
-        // the stage centers each slide and contain-fits the complete image.
-        const minWidth = Math.min(viewportWidth * .62, viewportWidth);
-        const maxWidth = Math.min(viewportWidth * .9, 940);
-        const slideWidth = Math.max(minWidth, Math.min(ratio * imageHeight, maxWidth));
-        tile.style.flex = "0 0 " + slideWidth + "px";
-        tile.style.width = slideWidth + "px";
-        slideOffsets.push(cursor);
-        slideWidths.push(slideWidth);
-        cursor += slideWidth + gap;
+    // Jump chips: every separate section is reachable without scrolling
+    // through the images of the section before it.
+    const nav = document.createElement("nav");
+    nav.className = "textile-section-nav";
+    nav.setAttribute("aria-label", "Textile and surface design sections");
+    sections.forEach((section, index) => {
+      const heading = section.querySelector("h3")?.textContent || `Section ${index + 1}`;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = heading;
+      chip.addEventListener("click", () => {
+        const top = projectDialog.scrollTop
+          + section.getBoundingClientRect().top
+          - projectDialog.getBoundingClientRect().top - 76;
+        projectDialog.scrollTo({
+          top,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
       });
-      const contentWidth = Math.max(0, cursor - gap);
-      const leadingSpace = Math.max(0, (viewportWidth - slideWidths[0]) / 2);
-      const trailingSpace = Math.max(0, (viewportWidth - slideWidths.at(-1)) / 2);
-      slideOffsets = slideOffsets.map((offset, index) => Math.max(0, leadingSpace + offset - (viewportWidth - slideWidths[index]) / 2));
-      track.style.boxSizing = "content-box";
-      track.style.paddingInline = leadingSpace + "px " + trailingSpace + "px";
-      track.style.width = contentWidth + "px";
-      travel = Math.max(0, contentWidth + leadingSpace + trailingSpace - viewportWidth);
-      slideOffsets = slideOffsets.map(offset => Math.min(travel, offset));
-      story.style.height = (stage.offsetHeight + travel) + "px";
-      storyStart = projectDialog.scrollTop + story.getBoundingClientRect().top - projectDialog.getBoundingClientRect().top;
-    };
+      nav.append(chip);
+    });
+    gallery.prepend(nav);
 
-    const paint = () => {
-      frame = 0;
-      const start = storyStart - stickyOffset;
-      const distance = Math.max(0, Math.min(travel, projectDialog.scrollTop - start));
-      // Integral pixel positions avoid sub-pixel shimmer while the page scrolls.
-      track.style.transform = "translate3d(" + (-Math.round(distance)) + "px,0,0)";
-      let index = 0;
-      for (let i = 1; i < slideOffsets.length; i++) {
-        if (distance < (slideOffsets[i - 1] + slideOffsets[i]) / 2) break;
-        index = i;
-      }
-      setActive(index);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
-    const resize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => { layout(); schedule(); }, 180);
-    };
-    const go = (index) => {
-      const target = Math.max(0, Math.min(slides.length - 1, index));
-      const destination = storyStart - stickyOffset + slideOffsets[target];
-      projectDialog.scrollTo({top: destination, behavior: reduced.matches ? "auto" : "smooth"});
-    };
-
-    previous.onclick = () => go(active - 1);
-    next.onclick = () => go(active + 1);
-    layout();
-    setActive(0);
-    track.style.transform = "translate3d(0,0,0)";
-    projectDialog.addEventListener("scroll", schedule, {passive:true});
-    window.addEventListener("resize", resize, {passive:true});
-    schedule();
+    const cleanups = sections.map((section, index) =>
+      initTextileSectionMotion(section, index, sections.length));
     return () => {
-      clearTimeout(resizeTimer);
+      nav.remove();
+      cleanups.forEach(cleanup => cleanup());
+    };
+  }
+
+  // Each separate textile section becomes one glassmorphism box. Its images
+  // move sideways in a horizontal rail (side buttons, swipe, drag, keys);
+  // ordinary vertical scrolling simply moves to the next box.
+  function initTextileSectionMotion(section, sectionIndex = 0, sectionTotal = 1) {
+    const sectionHeading = section.querySelector("h3")?.textContent || "Textile work";
+    const description = section.querySelector(".gallery-section-head p")?.textContent || "";
+    const tiles = [...section.querySelectorAll(".gallery-tile")];
+    if (!tiles.length) return () => {};
+
+    section.classList.add("textile-glass-section");
+    section.innerHTML = `<div class="textile-glass-box">
+      <header class="textile-glass-head">
+        <span class="textile-glass-index">${String(sectionIndex + 1).padStart(2, "0")} / ${String(sectionTotal).padStart(2, "0")}</span>
+        <div class="textile-glass-copy"><h3></h3>${description ? "<p></p>" : ""}</div>
+        <span class="textile-glass-count">${tiles.length} images</span>
+      </header>
+      <div class="textile-rail-shell">
+        <button type="button" class="textile-rail-button textile-rail-button--previous" aria-label="Previous ${esc(sectionHeading)} images" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="textile-horizontal-rail" role="region" tabindex="0" aria-label="${esc(sectionHeading)} images, scroll sideways"></div>
+        <button type="button" class="textile-rail-button textile-rail-button--next" aria-label="Next ${esc(sectionHeading)} images">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <footer class="textile-rail-footer">
+        <div class="textile-rail-progress" role="progressbar" aria-label="${esc(sectionHeading)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <span class="textile-rail-counter" aria-live="polite"></span>
+      </footer>
+    </div>`;
+
+    const heading = section.querySelector("h3");
+    if (window.setPortfolioHeadingText) window.setPortfolioHeadingText(heading, sectionHeading);
+    else heading.textContent = sectionHeading;
+    const copy = section.querySelector(".textile-glass-copy p");
+    if (copy) copy.textContent = description;
+
+    const rail = section.querySelector(".textile-horizontal-rail");
+    const previous = section.querySelector(".textile-rail-button--previous");
+    const next = section.querySelector(".textile-rail-button--next");
+    const progress = section.querySelector(".textile-rail-progress");
+    const progressFill = progress.querySelector("span");
+    const counter = section.querySelector(".textile-rail-counter");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    tiles.forEach(tile => {
+      tile.removeAttribute("data-reveal");
+      tile.removeAttribute("style");
+      tile.classList.add("textile-rail-tile");
+      rail.append(tile);
+    });
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = Math.max(0, rail.scrollWidth - rail.clientWidth);
+      const ratio = max > 0 ? rail.scrollLeft / max : 0;
+      const visibleRatio = rail.scrollWidth > 0
+        ? Math.min(1, rail.clientWidth / rail.scrollWidth) : 1;
+      progressFill.style.width = `${Math.max(8, visibleRatio * 100)}%`;
+      progressFill.style.transform = `translateX(${ratio * (100 / Math.max(visibleRatio, 0.01) - 100)}%)`;
+      progress.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+      previous.disabled = rail.scrollLeft <= 2;
+      next.disabled = rail.scrollLeft >= max - 2;
+
+      const firstTile = tiles[0];
+      const step = firstTile ? firstTile.offsetWidth + 14 : rail.clientWidth;
+      const firstVisible = Math.min(
+        tiles.length,
+        Math.max(1, Math.round(rail.scrollLeft / Math.max(step, 1)) + 1)
+      );
+      counter.textContent = `${String(firstVisible).padStart(2, "0")} / ${String(tiles.length).padStart(2, "0")}`;
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const move = direction => {
+      rail.scrollBy({
+        left: direction * rail.clientWidth * 0.86,
+        behavior: reduced.matches ? "auto" : "smooth"
+      });
+    };
+    const onPrevious = () => move(-1);
+    const onNext = () => move(1);
+    const onKeydown = event => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
+      if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
+    };
+
+    // Drag sideways with a mouse; a real drag must not open the viewer.
+    let drag = null;
+    let suppressClick = false;
+    const onPointerDown = event => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = { x: event.clientX, left: rail.scrollLeft, moved: false };
+    };
+    const onPointerMove = event => {
+      if (!drag) return;
+      const delta = event.clientX - drag.x;
+      if (Math.abs(delta) > 6) drag.moved = true;
+      if (drag.moved) rail.scrollLeft = drag.left - delta;
+    };
+    const endDrag = () => {
+      if (drag?.moved) {
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 0);
+      }
+      drag = null;
+    };
+    const onClickCapture = event => {
+      if (!suppressClick) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressClick = false;
+    };
+
+    previous.addEventListener("click", onPrevious);
+    next.addEventListener("click", onNext);
+    rail.addEventListener("scroll", scheduleUpdate, { passive: true });
+    rail.addEventListener("keydown", onKeydown);
+    rail.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    rail.addEventListener("click", onClickCapture, true);
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    scheduleUpdate();
+
+    return () => {
       cancelAnimationFrame(frame);
-      projectDialog.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", resize);
-      previous.onclick = null;
-      next.onclick = null;
+      previous.removeEventListener("click", onPrevious);
+      next.removeEventListener("click", onNext);
+      rail.removeEventListener("scroll", scheduleUpdate);
+      rail.removeEventListener("keydown", onKeydown);
+      rail.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      rail.removeEventListener("click", onClickCapture, true);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }
   function closeDialog(dialog) {
