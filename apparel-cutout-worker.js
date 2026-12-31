@@ -1,7 +1,7 @@
 "use strict";
 
 self.onmessage = async ({ data }) => {
-  const { id, bitmap, knownWhiteBackdrop } = data;
+  const { id, bitmap, knownWhiteBackdrop, backdrop = "" } = data;
   try {
     const sampleWidth = Math.min(96, bitmap.width);
     const sampleHeight = Math.min(96, bitmap.height);
@@ -15,6 +15,12 @@ self.onmessage = async ({ data }) => {
       const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
       return pixels[offset + 3] === 255 && low >= minimum && high - low <= 14;
     };
+    const isBeigeBackdrop = (pixels, offset) => {
+      const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+      const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+      return pixels[offset + 3] === 255 && low > 92 && pixels[offset] > pixels[offset + 2] && high - low < 85;
+    };
+    const isBackdrop = (pixels, offset, minimum) => backdrop === "beige" ? isBeigeBackdrop(pixels, offset) : isNeutral(pixels, offset, minimum);
 
     const neutralBorder = [];
     let neutralCount = 0;
@@ -27,7 +33,7 @@ self.onmessage = async ({ data }) => {
         if (isNeutral(samplePixels, offset, 205)) neutralBorder.push(Math.min(samplePixels[offset], samplePixels[offset + 1], samplePixels[offset + 2]));
       }
     }
-    if (!knownWhiteBackdrop && neutralCount < 116) {
+    if (backdrop !== "beige" && !knownWhiteBackdrop && neutralCount < 116) {
       bitmap.close();
       self.postMessage({ id, blob: null });
       return;
@@ -51,7 +57,7 @@ self.onmessage = async ({ data }) => {
 
     function visit(index) {
       const offset = index * 4;
-      if (!isNeutral(pixels, offset, backgroundFloor)) return;
+      if (!isBackdrop(pixels, offset, backgroundFloor)) return;
       pixels[offset + 3] = 0;
       pending[write++] = index;
     }
@@ -76,6 +82,24 @@ self.onmessage = async ({ data }) => {
     if (!write) {
       self.postMessage({ id, blob: null });
       return;
+    }
+    if (backdrop === "beige") {
+      for (let pass = 0; pass < 2; pass++) {
+        const fringe = [];
+        for (let index = 0; index < width * height; index++) {
+          const offset = index * 4;
+          if (pixels[offset + 3] !== 255) continue;
+          const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+          if (low <= 80 || pixels[offset] <= pixels[offset + 2]) continue;
+          const x = index % width;
+          const touchesClear = (x > 0 && pixels[(index - 1) * 4 + 3] === 0)
+            || (x < width - 1 && pixels[(index + 1) * 4 + 3] === 0)
+            || (index >= width && pixels[(index - width) * 4 + 3] === 0)
+            || (index < width * (height - 1) && pixels[(index + width) * 4 + 3] === 0);
+          if (touchesClear) fringe.push(index);
+        }
+        fringe.forEach(index => { pixels[index * 4 + 3] = 0; });
+      }
     }
     context.putImageData(frame, 0, 0);
     const blob = await canvas.convertToBlob({ type: "image/webp", quality: 0.94 });

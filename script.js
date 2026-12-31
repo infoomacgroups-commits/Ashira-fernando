@@ -87,7 +87,6 @@
   const textileAlphaMasks = new Set([
       "appliques-denims-plus-dark-wash-heart-applique-bootcut-dark-wash.jpg",
       "appliques-denims-plus-medium-wash-heart-applique-bootcut-bootcut-applique.jpg",
-      "embroidery-bohemian-flat-lay.jpg",
       "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
       "embroidery-bow-and-heart-combo-embroidery-artwork-2.jpg",
       "embroidery-chain-embroidery-1.jpg",
@@ -1052,7 +1051,7 @@
   }
   const apparelCutouts = new Map();
 
-  function createApparelCutoutOnMainThread(image, knownWhiteBackdrop) {
+  function createApparelCutoutOnMainThread(image, knownWhiteBackdrop, backdrop = "") {
     const canvas = document.createElement("canvas");
     canvas.width = Math.min(96, image.naturalWidth);
     canvas.height = Math.min(96, image.naturalHeight);
@@ -1066,6 +1065,14 @@
       const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
       return pixels[offset + 3] === 255 && low >= minimum && high - low <= 14;
     };
+    // Warm beige/cream studio backdrop (Bohemian Floral Trousers flat lay):
+    // bright, red above blue, unlike the dark denim garment.
+    const isBeigeBackdrop = (offset) => {
+      const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+      const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+      return pixels[offset + 3] === 255 && low > 92 && pixels[offset] > pixels[offset + 2] && high - low < 85;
+    };
+    const isBackdrop = (offset, minimum) => backdrop === "beige" ? isBeigeBackdrop(offset) : isNeutral(offset, minimum);
     const neutralBorder = [];
     let neutralCount = 0;
     for (let step = 0; step < 32; step++) {
@@ -1077,7 +1084,7 @@
           if (isNeutral(offset, 205)) neutralBorder.push(Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]));
         }
       }
-    if (!knownWhiteBackdrop && neutralCount < 116) return null;
+    if (backdrop !== "beige" && !knownWhiteBackdrop && neutralCount < 116) return null;
     neutralBorder.sort((a, b) => a - b);
     const median = neutralBorder[Math.floor(neutralBorder.length / 2)] ?? 250;
     const backgroundFloor = Math.max(205, Math.min(242, median - 12));
@@ -1092,7 +1099,7 @@
     let read = 0;
     let write = 0;
     function visit(index) {
-      if (!isNeutral(index * 4, backgroundFloor)) return;
+      if (!isBackdrop(index * 4, backgroundFloor)) return;
       pixels[index * 4 + 3] = 0;
       pending[write++] = index;
     }
@@ -1113,6 +1120,25 @@
       if (index < width * (height - 1)) visit(index + width);
     }
     if (!write) return null;
+    if (backdrop === "beige") {
+      // Shave the warm fringe/shadow hugging the garment outline.
+      for (let pass = 0; pass < 2; pass++) {
+        const fringe = [];
+        for (let index = 0; index < width * height; index++) {
+          const offset = index * 4;
+          if (pixels[offset + 3] !== 255) continue;
+          const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+          if (low <= 80 || pixels[offset] <= pixels[offset + 2]) continue;
+          const x = index % width;
+          const touchesClear = (x > 0 && pixels[(index - 1) * 4 + 3] === 0)
+            || (x < width - 1 && pixels[(index + 1) * 4 + 3] === 0)
+            || (index >= width && pixels[(index - width) * 4 + 3] === 0)
+            || (index < width * (height - 1) && pixels[(index + width) * 4 + 3] === 0);
+          if (touchesClear) fringe.push(index);
+        }
+        fringe.forEach(index => { pixels[index * 4 + 3] = 0; });
+      }
+    }
     context.putImageData(frame, 0, 0);
     return new Promise((resolve) => {
       canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), "image/webp", .94);
@@ -1128,7 +1154,7 @@
   function getApparelCutoutWorker() {
     if (apparelCutoutWorker || apparelCutoutWorkerUnavailable || !window.Worker || !window.createImageBitmap) return apparelCutoutWorker;
     try {
-      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r2", document.baseURI));
+      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r3", document.baseURI));
       apparelCutoutWorker.onmessage = ({ data }) => {
         const job = apparelCutoutJobs.get(data.id);
         if (!job) return;
@@ -1148,20 +1174,20 @@
     }
     return apparelCutoutWorker;
   }
-  function createApparelCutout(image, knownWhiteBackdrop) {
+  function createApparelCutout(image, knownWhiteBackdrop, backdrop = "") {
     const worker = getApparelCutoutWorker();
-    if (!worker) return createApparelCutoutOnMainThread(image, knownWhiteBackdrop);
+    if (!worker) return createApparelCutoutOnMainThread(image, knownWhiteBackdrop, backdrop);
     const jobId = ++apparelCutoutJobId;
     return createImageBitmap(image).then((bitmap) => new Promise((resolve, reject) => {
       apparelCutoutJobs.set(jobId, { resolve, reject });
       try {
-        worker.postMessage({ id: jobId, bitmap, knownWhiteBackdrop }, [bitmap]);
+        worker.postMessage({ id: jobId, bitmap, knownWhiteBackdrop, backdrop }, [bitmap]);
       } catch (error) {
         apparelCutoutJobs.delete(jobId);
         bitmap.close?.();
         reject(error);
       }
-    })).then((blob) => blob ? URL.createObjectURL(blob) : null).catch(() => createApparelCutoutOnMainThread(image, knownWhiteBackdrop));
+    })).then((blob) => blob ? URL.createObjectURL(blob) : null).catch(() => createApparelCutoutOnMainThread(image, knownWhiteBackdrop, backdrop));
   }
 
   async function prepareApparelImage(image, knownWhiteBackdrop = false) {
@@ -1170,7 +1196,8 @@
     try {
       if (!apparelCutouts.has(source)) {
         const pocketSample = /textile-surface\/embroidery-pocket-embroideries-closeup-sample\.jpg(?:\.webp)?$/i.test(source);
-        apparelCutouts.set(source, createApparelCutout(image, knownWhiteBackdrop || pocketSample));
+        const beigeBackdrop = /textile-surface\/embroidery-bohemian-flat-lay\.jpg(?:\.webp)?$/i.test(source);
+        apparelCutouts.set(source, createApparelCutout(image, knownWhiteBackdrop || pocketSample, beigeBackdrop ? "beige" : ""));
       }
       const cutout = await apparelCutouts.get(source);
       if (cutout && image.src === source && image.isConnected) {
