@@ -84,7 +84,6 @@
     ["assets/work/textile-surface/embroidery-stumpwork-embroidery-bootcut-sample.jpeg", "assets/work/textile-surface/cutouts/stumpwork-floral-bootcut.png"]
   ]);
   const textileAlphaMasks = new Set([
-      "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
       "embroidery-chain-embroidery-chain-embroidery-1.jpg",
       "embroidery-chain-embroidery-chain-embroidery-2jpg.jpg",
       "embroidery-chain-embroidery-chain-embroidery3.jpg"
@@ -1241,6 +1240,8 @@
   async function prepareApparelImage(image, knownWhiteBackdrop = false) {
     if (!image.naturalWidth || image.src.startsWith("blob:")) return;
     const source = image.src;
+    // Bow placement artwork keeps its original denim fabric background.
+    if (/embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all\.jpg(?:\.webp)?$/i.test(source)) return;
     try {
       if (!apparelCutouts.has(source)) {
         const fileName = source.split("/").at(-1).replace(/\.webp$/i, "");
