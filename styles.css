@@ -6811,3 +6811,8 @@ dialog.lightbox[open]::backdrop { background: rgba(229, 232, 232, .92); }
   .project-gallery--textile-surface .embroidery-highlight[data-count="6"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .project-gallery--textile-surface .embroidery-highlight .embroidery-highlight-tile .gallery-image { height:clamp(150px,24dvh,220px); }
 }
+
+/* No background flash before cutout is ready; captions centered */
+.project-gallery--textile-surface img.cutout-pending { opacity:0 !important; }
+.project-gallery--textile-surface img { transition:opacity .25s ease; }
+.project-gallery--textile-surface .gallery-caption { text-align:center; }

@@ -1409,7 +1409,9 @@
   }
   projectContent.addEventListener("load", (event) => {
     if (event.target.matches?.("img.neutral-backdrop-candidate")) {
-      prepareApparelImage(event.target, event.target.classList.contains("apparel-gallery-cutout") || Boolean(event.target.closest(".project-gallery--textile-surface")));
+      const img = event.target;
+      if (img.closest(".project-gallery--textile-surface") && !/embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all/.test(img.src)) img.classList.add("cutout-pending");
+      prepareApparelImage(img, img.classList.contains("apparel-gallery-cutout") || Boolean(img.closest(".project-gallery--textile-surface"))).finally(() => img.classList.remove("cutout-pending"));
     }
   }, true);
 
