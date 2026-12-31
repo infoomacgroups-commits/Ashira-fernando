@@ -6789,7 +6789,7 @@ dialog.lightbox[open]::backdrop { background: rgba(229, 232, 232, .92); }
   .embroidery-design-list button { padding:8px 12px; font-size:13px;
     border-color:var(--glass-edge); background:rgb(255 255 255 / 46%); }
   .project-gallery--textile-surface .embroidery-highlight-tile .gallery-image {
-    height:clamp(200px,34dvh,320px);
+    height:clamp(190px,30dvh,260px);
   }
   .project-gallery--textile-surface .embroidery-strip-tile { flex-basis:118px; }
   .project-gallery--textile-surface .embroidery-strip-tile .gallery-image { height:150px; }

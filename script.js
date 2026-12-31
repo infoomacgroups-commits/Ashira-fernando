@@ -951,6 +951,7 @@
       tile.removeAttribute("data-reveal");
       tile.removeAttribute("style");
       tile.classList.add(className);
+      tile.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
       return tile;
     };
     const renderHighlight = () => {
