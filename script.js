@@ -4,7 +4,7 @@
   const media = window.WORK_MEDIA || [];
   const textileTitles = [
     "Dark-Wash Heart Bootcut · Flat Lay", "Dark-Wash Heart Bootcut · On Model",
-    "Medium-Wash Heart Bootcut · Flat Lay", "Medium-Wash Heart Bootcut · On Model",
+    "Medium-Wash Heart Bootcut · On Model", "Medium-Wash Heart Bootcut · Flat Lay",
     "Butterfly Bootcut · Flat Lay", "Butterfly Bootcut · On Model",
     "Floral Bootcut · Flat Lay", "Floral Bootcut · On Model",
     "Heart Bootcut · Flat Lay", "Heart Bootcut · On Model",
@@ -16,7 +16,7 @@
     "Chain-Embroidered Denim · Front", "Chain-Embroidered Denim · Detail", "Chain-Embroidered Denim · Back",
     "Chain Embroidery · First Study", "Chain Embroidery · Second Study", "Chain Embroidery · Third Study",
     "Flower and Stem Trousers · Flat Lay", "Flower and Stem Trousers · On Model",
-    "Oak Leaf Denim · Back", "Oak Leaf Denim · Front", "Oak Leaf Denim · Back Detail", "Oak Leaf Denim · Front Detail",
+    "Oak Leaf Denim · Back", "Oak Leaf Denim · Front", "Oak Leaf Denim · Front Detail", "Oak Leaf Denim · Back Detail",
     "Pocket Embroidery · Back", "Pocket Embroidery · Close Detail",
     "Gold Pocket Embroidery · Back", "Gold Pocket Embroidery · Front",
     "See You Soon · Lettering Artwork", "See You Soon · On Fabric",
@@ -87,8 +87,7 @@
       "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
       "embroidery-chain-embroidery-chain-embroidery-1.jpg",
       "embroidery-chain-embroidery-chain-embroidery-2jpg.jpg",
-      "embroidery-chain-embroidery-chain-embroidery3.jpg",
-      "embroidery-tiny-flowers-img-6154.jpeg"
+      "embroidery-chain-embroidery-chain-embroidery3.jpg"
   ]);
   const textileMaskFor = (image) => {
     const fileName = image.src.split("/").at(-1);
