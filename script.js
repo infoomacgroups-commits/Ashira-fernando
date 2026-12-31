@@ -1141,6 +1141,29 @@
         fringe.forEach(index => { pixels[index * 4 + 3] = 0; });
       }
     }
+    if (backdrop === "beige") {
+      // Clear the enclosed backdrop shadow in the narrow gap between the
+      // legs, which the perimeter flood cannot reach.
+      const seedX = Math.round(width * 0.498);
+      const seedY = Math.round(height * 0.48);
+      const isGapShadow = (index) => {
+        const offset = index * 4;
+        if (pixels[offset + 3] !== 255) return false;
+        const low = Math.min(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+        const high = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+        return low > 18 && pixels[offset + 2] - pixels[offset] < 12 && high - low < 75;
+      };
+      const stack = [seedY * width + seedX];
+      while (stack.length) {
+        const index = stack.pop();
+        const x = index % width;
+        const y = Math.floor(index / width);
+        if (x < width * 0.42 || x > width * 0.58 || y < height * 0.36 || y > height * 0.66) continue;
+        if (!isGapShadow(index)) continue;
+        pixels[index * 4 + 3] = 0;
+        stack.push(index - 1, index + 1, index - width, index + width);
+      }
+    }
     context.putImageData(frame, 0, 0);
     return new Promise((resolve) => {
       canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), "image/webp", .94);
@@ -1156,7 +1179,7 @@
   function getApparelCutoutWorker() {
     if (apparelCutoutWorker || apparelCutoutWorkerUnavailable || !window.Worker || !window.createImageBitmap) return apparelCutoutWorker;
     try {
-      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r4", document.baseURI));
+      apparelCutoutWorker = new Worker(new URL("apparel-cutout-worker.js?v=ashira-cutout-r5", document.baseURI));
       apparelCutoutWorker.onmessage = ({ data }) => {
         const job = apparelCutoutJobs.get(data.id);
         if (!job) return;
