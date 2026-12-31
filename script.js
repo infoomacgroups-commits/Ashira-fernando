@@ -129,7 +129,7 @@
     "Tommy Hilfiger": "Selected apparel CAD and technical development pages prepared for sample review.",
     "Denim Design": "Denim CADs done for a client in United Kingdom",
     "Pants": "Product drawings and technical development for trouser styles.",
-    "Cycling Jersey": "Technical drawings and apparel views for cycling jerseys.",
+    "Cycling Jersey": "Cycling Jersey CADs designed for a German client",
     "Legging and Vest": "Technical pack pages for legging and vest styles.",
     "Appliques": "Appliqué designs for denim, from artwork to finished garments.",
     "Embroidery": "Embroidery designs developed for denim garments.",
@@ -140,11 +140,11 @@
     "other Technical CADs": "Additional technical drawings and product development work.",
     "Fiberglass Brand": "Brand communication developed for a fiberglass business.",
     "Denim Design": "Denim CADs done for a client in United Kingdom",
-    "Jeans & Pants": "CAD drawings for jeans and pants.",
+    "Jeans & Pants": "Lower-Body Garment CADs designed for a US client",
     "Tommy Hilfiger · Casualwear": "Tommy Hilfiger casualwear development, arranged by garment and drawing set.",
     "Tommy Hilfiger · Sportswear": "Tommy Hilfiger sportswear development, with leggings and swimwear kept in separate ordered sets.",
     "Legging & Vest Tech Pack": "Technical packs for leggings and vests.",
-    "Cycling Jersey": "Cycling jersey design and technical drawing references."
+    "Cycling Jersey": "Cycling Jersey CADs designed for a German client"
   };
 
   const modestwearDescriptions = {
