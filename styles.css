@@ -6762,7 +6762,8 @@ dialog.lightbox[open]::backdrop { background: rgba(229, 232, 232, .92); }
 }
 .embroidery-model-strip:hover .embroidery-model-track,
 .embroidery-model-strip:focus-within .embroidery-model-track,
-.embroidery-model-strip:active .embroidery-model-track { animation-play-state:paused; }
+.embroidery-model-strip:active .embroidery-model-track,
+.embroidery-model-track.is-paused { animation-play-state:paused; }
 @keyframes embroidery-strip-move { to { transform:translateX(calc(-50% - 6px)); } }
 .project-gallery--textile-surface .embroidery-strip-tile {
   flex:0 0 150px; min-width:0; padding:6px; border-radius:14px;

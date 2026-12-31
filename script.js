@@ -1011,6 +1011,13 @@
       return tile;
     }).filter(Boolean);
     track.replaceChildren(...buildStrip(), ...buildStrip());
+    const strip = section.querySelector(".embroidery-model-strip");
+    const pauseStrip = () => track.classList.add("is-paused");
+    const resumeStrip = () => track.classList.remove("is-paused");
+    strip.addEventListener("pointerenter", pauseStrip);
+    strip.addEventListener("pointerleave", resumeStrip);
+    strip.addEventListener("touchstart", pauseStrip, { passive: true });
+    strip.addEventListener("touchend", () => window.setTimeout(resumeStrip, 2500), { passive: true });
     renderChips(); renderList(); renderHighlight();
     return () => {};
   }
