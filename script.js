@@ -81,20 +81,13 @@
     ["assets/work/textile-surface/appliques-denims-plus-rinse-wash-butterfly-applique-bootcut-image.jpg", "assets/work/textile-surface/cutouts/butterfly-bootcut-model.png"],
     ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-wide-leg-applique-denim.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-flat.png"],
     ["assets/work/textile-surface/embroidery-bohemian-image.jpg", "assets/work/textile-surface/cutouts/bohemian-floral-trousers-model.png"],
-    ["assets/work/textile-surface/embroidery-stumpwork-embroidery-bootcut-sample.jpeg", "assets/work/textile-surface/cutouts/stumpwork-floral-bootcut.png"],
-    ["assets/work/textile-surface/appliques-denims-wide-leg-medium-wash-heart-applique-heart-applique-on-wide-leg-same-colour.jpg", "assets/work/textile-surface/cutouts/wide-leg-heart-denim-model.png"]
+    ["assets/work/textile-surface/embroidery-stumpwork-embroidery-bootcut-sample.jpeg", "assets/work/textile-surface/cutouts/stumpwork-floral-bootcut.png"]
   ]);
   const textileAlphaMasks = new Set([
       "embroidery-bow-and-heart-combo-embroidery-artwork-2-with-all.jpg",
-      "embroidery-chain-embroidery-3.jpg",
       "embroidery-chain-embroidery-chain-embroidery-1.jpg",
       "embroidery-chain-embroidery-chain-embroidery-2jpg.jpg",
       "embroidery-chain-embroidery-chain-embroidery3.jpg",
-      "embroidery-oak-leaf-front-3d.jpg",
-      "embroidery-pocket-embroideries-back-plus.jpg",
-      "embroidery-pocket-embroideries-hypertwill-back.jpg",
-      "embroidery-pocket-embroideries-hypertwill-front.jpg",
-      "embroidery-tiny-flowers-img-6152.jpeg",
       "embroidery-tiny-flowers-img-6154.jpeg"
   ]);
   const textileMaskFor = (image) => {
